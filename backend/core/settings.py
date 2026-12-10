@@ -44,13 +44,13 @@ INSTALLED_APPS = [
     "corsheaders",
 
     # Local Apps
-    "apps.accounts",
-    "apps.users",
-    "apps.tasks",
-    "apps.messaging",
-    "apps.notifications",
-    "apps.payments",
-    "apps.reviews",
+    "accounts",
+    "users",
+    "tasks",
+    "messaging",
+    "notifications",
+    "payments",
+    "reviews",
 ]
 
 MIDDLEWARE = [
