@@ -1,14 +1,13 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Landing from "./pages/Landing";
+import Login from "./pages/Login";
 
 
 function Home() {
   return <h1>LocalHelp Home</h1>;
 }
 
-function Login() {
-  return <h1>Login Page</h1>;
-}
+
 
 function Register() {
   return <h1>Register Page</h1>;
