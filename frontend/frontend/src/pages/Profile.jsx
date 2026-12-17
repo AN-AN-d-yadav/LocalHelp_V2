@@ -1,34 +1,92 @@
 
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import "./Dashboard.css";
 import "./Profile.css";
 
 function Profile() {
+  const navigate = useNavigate();
+
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function fetchProfile() {
+      try {
+        const response = await fetch(
+          "http://127.0.0.1:8000/api/accounts/profile/",
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("accessToken")}`
+            }
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Unable to fetch profile.");
+        }
+
+        setUser(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchProfile();
+  }, []);
+
+  function handleLogout() {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    localStorage.removeItem("user");
+
+    navigate("/login");
+  }
+
+  if (loading) {
+    return <div className="dashboard-page text-center py-5">Loading profile...</div>;
+  }
+
+  if (error) {
+    return (
+      <div className="dashboard-page text-center py-5">
+        <div className="alert alert-danger">{error}</div>
+      </div>
+    );
+  }
+
   return (
     <div className="dashboard-page">
-
       <nav className="navbar dashboard-navbar">
         <div className="container">
           <Link to="/" className="dashboard-brand">
             Local<span>Help</span>
           </Link>
 
-          <Link to="/requester/dashboard" className="back-home">
+          <Link
+            to={user.role === "REQUESTER" ? "/requester/dashboard" : "/helper/dashboard"}
+            className="back-home"
+          >
             ← Dashboard
           </Link>
         </div>
       </nav>
 
       <div className="container py-5">
-
         <div className="profile-container">
-
           <div className="profile-header">
-            <div className="profile-avatar">A</div>
+            <div className="profile-avatar">
+              {user.username.charAt(0).toUpperCase()}
+            </div>
 
             <div>
               <span className="section-tag">MY ACCOUNT</span>
-              <h2>Anand Kumar</h2>
+              <h2>{user.username}</h2>
               <p>LocalHelp Member</p>
             </div>
           </div>
@@ -38,17 +96,17 @@ function Profile() {
 
             <div className="profile-info-row">
               <span>Username</span>
-              <strong>anand123</strong>
+              <strong>{user.username}</strong>
             </div>
 
             <div className="profile-info-row">
-              <span>Email Address</span>
-              <strong>anand@example.com</strong>
+              <span>User ID</span>
+              <strong>{user.id}</strong>
             </div>
 
             <div className="profile-info-row">
               <span>Account Role</span>
-              <strong>Requester</strong>
+              <strong>{user.role}</strong>
             </div>
           </div>
 
@@ -58,24 +116,24 @@ function Profile() {
             <div className="profile-action">
               <div>
                 <strong>Edit Profile</strong>
-                <p>Update your personal information.</p>
+                <p>Profile editing is not available yet.</p>
               </div>
-              <span>→</span>
             </div>
 
             <div className="profile-action">
               <div>
                 <strong>Change Password</strong>
-                <p>Keep your account secure.</p>
+                <p>Password changing is not available yet.</p>
               </div>
-              <span>→</span>
             </div>
           </div>
 
-          <Link to="/login" className="btn btn-outline-custom w-100 mt-4">
+          <button
+            onClick={handleLogout}
+            className="btn btn-outline-custom w-100 mt-4"
+          >
             Log Out
-          </Link>
-
+          </button>
         </div>
       </div>
     </div>
