@@ -1,0 +1,92 @@
+
+.chat-heading {
+  margin-bottom: 30px;
+}
+
+.chat-heading h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 40px;
+  margin: 12px 0 8px;
+}
+
+.chat-heading p {
+  color: #66746B;
+}
+
+.chat-container {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  min-height: 500px;
+  background: #FFFAF3;
+  border: 1px solid #F0DFCE;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.chat-sidebar {
+  padding: 25px;
+  border-right: 1px solid #F0DFCE;
+}
+
+.chat-sidebar h5 {
+  font-weight: 800;
+  margin-bottom: 25px;
+}
+
+.chat-empty {
+  text-align: center;
+  padding: 50px 10px;
+  color: #66746B;
+}
+
+.chat-empty div {
+  font-size: 40px;
+  margin-bottom: 12px;
+}
+
+.chat-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+}
+
+.chat-welcome {
+  text-align: center;
+  max-width: 380px;
+}
+
+.chat-welcome div {
+  font-size: 55px;
+  margin-bottom: 15px;
+}
+
+.chat-welcome h4 {
+  font-weight: 800;
+  color: #263B32;
+}
+
+.chat-welcome p {
+  color: #66746B;
+  line-height: 1.7;
+  margin-top: 12px;
+}
+
+@media (max-width: 768px) {
+  .chat-container {
+    grid-template-columns: 1fr;
+  }
+
+  .chat-sidebar {
+    border-right: none;
+    border-bottom: 1px solid #F0DFCE;
+  }
+
+  .chat-main {
+    min-height: 300px;
+  }
+
+  .chat-heading h2 {
+    font-size: 34px;
+  }
+}

@@ -1,0 +1,73 @@
+
+.notifications-heading {
+  margin-bottom: 30px;
+}
+
+.notifications-heading h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 40px;
+  margin: 12px 0 8px;
+}
+
+.notifications-heading p {
+  color: #66746B;
+}
+
+.notifications-container {
+  background: #FFFAF3;
+  border: 1px solid #F0DFCE;
+  border-radius: 20px;
+  padding: 30px;
+}
+
+.notifications-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #F0DFCE;
+}
+
+.notifications-toolbar h5 {
+  font-weight: 800;
+  margin: 0;
+}
+
+.notification-mark-read {
+  border: none;
+  background: transparent;
+  color: #C87558;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.notifications-empty {
+  padding: 60px 15px;
+}
+
+.notifications-empty .empty-icon {
+  font-size: 48px;
+  margin-bottom: 15px;
+}
+
+.notifications-empty h5 {
+  font-weight: 800;
+}
+
+.notifications-empty p {
+  max-width: 420px;
+  margin: 10px auto 0;
+  color: #66746B;
+  line-height: 1.7;
+}
+
+@media (max-width: 576px) {
+  .notifications-heading h2 {
+    font-size: 34px;
+  }
+
+  .notifications-container {
+    padding: 20px;
+  }
+}

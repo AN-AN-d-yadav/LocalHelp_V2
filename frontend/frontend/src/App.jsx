@@ -10,6 +10,9 @@ import MyTasks from "./pages/MyTasks";
 import HelperMyTasks from "./pages/HelperMyTasks";
 import TaskDetails from "./pages/TaskDetails";
 import Profile from "./pages/Profile";
+import Notifications from "./pages/Notifications";
+import Chat from "./pages/Chat";
+
 
 function App() {
   return (
@@ -26,6 +29,9 @@ function App() {
         <Route path="/helper/my-tasks" element={<HelperMyTasks />} />
         <Route path="/tasks/:id" element={<TaskDetails />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/notifications" element={<Notifications />} />
+        <Route path="/chat" element={<Chat />} />
+
       </Routes>
     </BrowserRouter>
   );
