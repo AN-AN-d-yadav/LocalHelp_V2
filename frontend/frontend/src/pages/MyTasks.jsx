@@ -1,9 +1,44 @@
 
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./Dashboard.css";
 import "./MyTasks.css";
 
 function MyTasks() {
+  const [tasks, setTasks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function fetchTasks() {
+      try {
+        const response = await fetch(
+          "http://127.0.0.1:8000/api/tasks/my-tasks/",
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("accessToken")}`
+            }
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Unable to fetch tasks.");
+        }
+
+        setTasks(data);
+
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchTasks();
+  }, []);
+
   return (
     <div className="dashboard-page">
 
@@ -38,18 +73,61 @@ function MyTasks() {
           </Link>
         </div>
 
-        <div className="my-tasks-empty text-center">
-          <div className="empty-icon">📋</div>
-          <h5>You haven't posted any tasks</h5>
-          <p>
-            Your posted tasks will appear here.
-            Create your first task and get help from nearby people.
-          </p>
+        {loading && (
+          <p className="text-center">Loading your tasks...</p>
+        )}
 
-          <Link to="/tasks/create" className="btn btn-primary-custom">
-            Create Your First Task
-          </Link>
-        </div>
+        {error && (
+          <div className="alert alert-danger">{error}</div>
+        )}
+
+        {!loading && !error && tasks.length === 0 && (
+          <div className="my-tasks-empty text-center">
+            <div className="empty-icon">📋</div>
+            <h5>You haven't posted any tasks</h5>
+            <p>
+              Your posted tasks will appear here.
+              Create your first task and get help from nearby people.
+            </p>
+
+            <Link to="/tasks/create" className="btn btn-primary-custom">
+              Create Your First Task
+            </Link>
+          </div>
+        )}
+
+        {!loading && !error && tasks.length > 0 && (
+          <div className="row g-4">
+            {tasks.map((task) => (
+              <div className="col-md-6 col-lg-4" key={task.id}>
+                <div className="card h-100 p-3">
+                  <div className="card-body">
+                    <h5 className="card-title">{task.title}</h5>
+
+                    <p className="card-text">
+                      {task.description}
+                    </p>
+
+                    <p className="mb-2">
+                      <strong>Budget:</strong> ₹{task.price}
+                    </p>
+
+                    <p className="mb-0">
+                      <strong>Status:</strong> {task.status}
+                    </p>
+
+                    <Link
+                      to={`/tasks/${task.id}`}
+                      className="btn btn-primary-custom mt-3"
+                    >
+                      View Details
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
 
       </div>
     </div>
