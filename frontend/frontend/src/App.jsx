@@ -13,6 +13,7 @@ import Profile from "./pages/Profile";
 import Notifications from "./pages/Notifications";
 import Chat from "./pages/Chat";
 import Reviews from "./pages/Reviews";
+import HelpSupport from "./pages/HelpSupport";
 
 function App() {
   return (
@@ -32,6 +33,7 @@ function App() {
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/chat" element={<Chat />} />
         <Route path="/reviews" element={<Reviews />} />
+        <Route path="/help" element={<HelpSupport />} />
       </Routes>
     </BrowserRouter>
   );

@@ -1,0 +1,66 @@
+
+.support-heading {
+  margin-bottom: 35px;
+}
+
+.support-heading h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 40px;
+  margin: 12px 0 8px;
+}
+
+.support-heading p {
+  color: #66746B;
+}
+
+.support-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.support-card {
+  background: #FFFAF3;
+  border: 1px solid #F0DFCE;
+  border-radius: 20px;
+  padding: 30px;
+  transition: transform 0.2s ease;
+}
+
+.support-card:hover {
+  transform: translateY(-5px);
+}
+
+.support-card > div {
+  font-size: 38px;
+  margin-bottom: 20px;
+}
+
+.support-card h5 {
+  font-weight: 800;
+  color: #263B32;
+}
+
+.support-card p {
+  color: #66746B;
+  line-height: 1.7;
+  min-height: 75px;
+}
+
+.support-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #C87558;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .support-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .support-heading h2 {
+    font-size: 34px;
+  }
+}
