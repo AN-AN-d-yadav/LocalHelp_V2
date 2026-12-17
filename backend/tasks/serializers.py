@@ -13,3 +13,17 @@ class TaskCreateSerializer(serializers.ModelSerializer):
             "category",
             "price",
         ]
+
+
+class TaskListSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Task
+        fields = "__all__"
+
+
+class TaskDetailSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Task
+        fields = "__all__"
