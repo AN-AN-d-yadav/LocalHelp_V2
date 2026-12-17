@@ -1,0 +1,67 @@
+
+.helper-tasks-heading {
+  margin-bottom: 35px;
+}
+
+.helper-tasks-heading h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 40px;
+  margin: 12px 0 8px;
+}
+
+.helper-tasks-heading p {
+  color: #66746B;
+}
+
+.helper-tasks-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.helper-tasks-toolbar h5 {
+  font-weight: 800;
+  margin-bottom: 5px;
+}
+
+.helper-tasks-toolbar p {
+  color: #66746B;
+  font-size: 14px;
+  margin: 0;
+}
+
+.helper-tasks-empty {
+  background: #FFFAF3;
+  border: 1px solid #F0DFCE;
+  border-radius: 20px;
+  padding: 65px 20px;
+}
+
+.helper-tasks-empty .empty-icon {
+  font-size: 48px;
+}
+
+.helper-tasks-empty h5 {
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.helper-tasks-empty p {
+  max-width: 430px;
+  margin: 0 auto 25px;
+  color: #66746B;
+  line-height: 1.7;
+}
+
+@media (max-width: 576px) {
+  .helper-tasks-heading h2 {
+    font-size: 34px;
+  }
+
+  .helper-tasks-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

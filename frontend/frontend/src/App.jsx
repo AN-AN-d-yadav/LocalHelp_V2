@@ -7,6 +7,7 @@ import HelperDashboard from "./pages/HelperDashboard";
 import CreateTask from "./pages/CreateTask";
 import AvailableTasks from "./pages/AvailableTasks";
 import MyTasks from "./pages/MyTasks";
+import HelperMyTasks from "./pages/HelperMyTasks";
 
 
 function App() {
@@ -21,6 +22,7 @@ function App() {
         <Route path="/tasks/create" element={<CreateTask />} />
         <Route path="/available-tasks" element={<AvailableTasks />} />
         <Route path="/my-tasks" element={<MyTasks />} />
+        <Route path="/helper/my-tasks" element={<HelperMyTasks />} />
       </Routes>
     </BrowserRouter>
   );
