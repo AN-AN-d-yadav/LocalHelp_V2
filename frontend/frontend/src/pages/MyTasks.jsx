@@ -132,7 +132,7 @@ function MyTasks() {
           </div>
         )}
 
-        {!loading && tasks.length > 0 && (
+        {!loading && !error && tasks.length > 0 && (
           <div className="row g-4">
             {tasks.map((task) => (
               <div className="col-md-6 col-lg-4" key={task.id}>
@@ -150,16 +150,18 @@ function MyTasks() {
                       <strong>Status:</strong> {task.task_status}
                     </p>
 
-                    <Link
-                      to={`/tasks/${task.id}`}
-                      className="btn btn-primary-custom mt-3"
-                    >
-                      View Details
-                    </Link>
+                    {task.task_status === "COMPLETION_PENDING" && (
+                      <Link
+                        to={`/verify-otp/${task.id}`}
+                        className="btn btn-primary-custom mt-3"
+                      >
+                        Verify Completion
+                      </Link>
+                    )}
 
                     {["OPEN", "ACCEPTED"].includes(task.task_status) && (
                       <button
-                        className="btn btn-outline-danger mt-3 ms-2"
+                        className="btn btn-outline-danger mt-3"
                         onClick={() => setSelectedTask(task)}
                         disabled={cancelling}
                       >

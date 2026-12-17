@@ -221,20 +221,21 @@ def requestCompletion(request, task_id):
 
 
 
+
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def verifyCompletionOTP(request, task_id):
 
-    if request.user.role != "HELPER":
+    if request.user.role != "REQUESTER":
         return Response(
-            {"error": "Only helpers can verify completion OTP"},
+            {"error": "Only requesters can verify completion OTP"},
             status=status.HTTP_403_FORBIDDEN
         )
 
     try:
         task = Task.objects.get(
             id=task_id,
-            accepted_by=request.user
+            created_by=request.user
         )
     except Task.DoesNotExist:
         return Response(
