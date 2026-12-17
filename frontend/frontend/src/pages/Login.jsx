@@ -1,8 +1,87 @@
 
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import "./Login.css";
 
 function Login() {
+  const navigate = useNavigate();
+
+  const [formData, setFormData] = useState({
+    username: "",
+    password: ""
+  });
+
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  function handleChange(e) {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try {
+      // Get JWT tokens
+      const loginResponse = await fetch(
+        "http://127.0.0.1:8000/api/accounts/login/",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(formData)
+        }
+      );
+
+      const tokenData = await loginResponse.json();
+
+      if (!loginResponse.ok) {
+        throw new Error("Invalid username or password.");
+      }
+
+      // Get user profile
+      const profileResponse = await fetch(
+        "http://127.0.0.1:8000/api/accounts/profile/",
+        {
+          headers: {
+            Authorization: `Bearer ${tokenData.access}`
+          }
+        }
+      );
+
+      const userData = await profileResponse.json();
+
+      if (!profileResponse.ok) {
+        throw new Error("Unable to fetch user profile.");
+      }
+
+      // Save authentication data
+      localStorage.setItem("accessToken", tokenData.access);
+      localStorage.setItem("refreshToken", tokenData.refresh);
+      localStorage.setItem("user", JSON.stringify(userData));
+
+      // Redirect according to role
+      if (userData.role === "REQUESTER") {
+        navigate("/requester/dashboard");
+      } else if (userData.role === "HELPER") {
+        navigate("/helper/dashboard");
+      } else {
+        throw new Error("Invalid user role.");
+      }
+
+    } catch (err) {
+      setError(err.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="auth-page">
       <div className="container">
@@ -20,13 +99,17 @@ function Login() {
                 <p>Log in to connect with your neighbourhood.</p>
               </div>
 
-              <form>
+              <form onSubmit={handleSubmit}>
                 <div className="mb-3">
                   <label className="form-label">Username</label>
                   <input
                     type="text"
+                    name="username"
                     className="form-control auth-input"
                     placeholder="Enter your username"
+                    value={formData.username}
+                    onChange={handleChange}
+                    required
                   />
                 </div>
 
@@ -34,13 +117,27 @@ function Login() {
                   <label className="form-label">Password</label>
                   <input
                     type="password"
+                    name="password"
                     className="form-control auth-input"
                     placeholder="Enter your password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    required
                   />
                 </div>
 
-                <button type="submit" className="btn btn-primary-custom w-100">
-                  Log In
+                {error && (
+                  <div className="alert alert-danger">
+                    {error}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  className="btn btn-primary-custom w-100"
+                  disabled={loading}
+                >
+                  {loading ? "Logging In..." : "Log In"}
                 </button>
               </form>
 
