@@ -1,0 +1,122 @@
+
+.dashboard-page {
+  min-height: 100vh;
+  background: #FFF4E8;
+  color: #263B32;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.dashboard-navbar {
+  padding: 18px 0;
+  background: #FFFAF3;
+  border-bottom: 1px solid #F0DFCE;
+}
+
+.dashboard-brand {
+  font-family: 'DM Serif Display', serif;
+  font-size: 28px;
+  color: #263B32;
+  text-decoration: none;
+}
+
+.dashboard-brand span {
+  color: #C87558;
+}
+
+.dashboard-user {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dashboard-welcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.dashboard-welcome h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 38px;
+  margin: 12px 0 5px;
+}
+
+.dashboard-welcome p {
+  color: #66746B;
+}
+
+.dashboard-stat {
+  background: #FFFAF3;
+  border: 1px solid #F0DFCE;
+  border-radius: 18px;
+  padding: 25px;
+}
+
+.dashboard-stat span {
+  font-size: 28px;
+}
+
+.dashboard-stat h3 {
+  font-size: 32px;
+  font-weight: 800;
+  margin: 15px 0 5px;
+}
+
+.dashboard-stat p {
+  color: #66746B;
+  margin: 0;
+}
+
+.dashboard-section {
+  background: #FFFAF3;
+  border: 1px solid #F0DFCE;
+  border-radius: 20px;
+  padding: 30px;
+  margin-top: 35px;
+}
+
+.dashboard-section h4 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 25px;
+}
+
+.dashboard-section > div > a {
+  color: #C87558;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.empty-state {
+  padding: 45px 15px;
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 15px;
+}
+
+.empty-state h5 {
+  font-weight: 800;
+}
+
+.empty-state p {
+  max-width: 430px;
+  margin: 10px auto 25px;
+  color: #66746B;
+  line-height: 1.7;
+}
+
+@media (max-width: 576px) {
+  .dashboard-welcome {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dashboard-welcome h2 {
+    font-size: 32px;
+  }
+
+  .dashboard-section {
+    padding: 20px;
+  }
+}
