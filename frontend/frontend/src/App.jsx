@@ -15,6 +15,8 @@ import Chat from "./pages/Chat";
 import Reviews from "./pages/Reviews";
 import HelpSupport from "./pages/HelpSupport";
 import TaskProgress from "./pages/TaskProgress";
+import VerifyOTP from "./pages/VerifyOTP";
+import Payment from "./pages/Payment";
 
 function App() {
   return (
@@ -36,6 +38,8 @@ function App() {
         <Route path="/reviews" element={<Reviews />} />
         <Route path="/help" element={<HelpSupport />} />
         <Route path="/tasks/:id/progress" element={<TaskProgress />} />
+        <Route path="/verify-otp/:id" element={<VerifyOTP />} />
+        <Route path="/payment/:id" element={<Payment />} />
       </Routes>
     </BrowserRouter>
   );

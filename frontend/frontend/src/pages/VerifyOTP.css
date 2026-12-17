@@ -1,0 +1,83 @@
+
+.otp-container {
+  max-width: 520px;
+  margin: 20px auto;
+  padding: 45px 35px;
+  text-align: center;
+  background: #FFFAF3;
+  border: 1px solid #F0DFCE;
+  border-radius: 22px;
+}
+
+.otp-icon {
+  font-size: 50px;
+  margin-bottom: 18px;
+}
+
+.otp-container h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 34px;
+  color: #263B32;
+  margin: 15px 0;
+}
+
+.otp-container > p {
+  color: #66746B;
+  line-height: 1.7;
+  margin-bottom: 30px;
+}
+
+.otp-form {
+  text-align: left;
+}
+
+.otp-form label {
+  display: block;
+  font-weight: 700;
+  color: #263B32;
+  margin-bottom: 12px;
+}
+
+.otp-form input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #E8D8C8;
+  border-radius: 12px;
+  background: white;
+  text-align: center;
+  font-size: 25px;
+  letter-spacing: 12px;
+  outline: none;
+}
+
+.otp-form input:focus {
+  border-color: #C87558;
+}
+
+.otp-submit {
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: #315B46;
+  color: white;
+  font-weight: 700;
+}
+
+.otp-submit:hover {
+  background: #263B32;
+}
+
+.otp-container small {
+  display: block;
+  color: #8A948D;
+  margin-top: 22px;
+  line-height: 1.6;
+}
+
+@media (max-width: 576px) {
+  .otp-container {
+    padding: 35px 22px;
+  }
+}
