@@ -1,0 +1,68 @@
+
+.create-task-container {
+  max-width: 700px;
+  margin: 0 auto;
+  background: #FFFAF3;
+  border: 1px solid #F0DFCE;
+  border-radius: 24px;
+  padding: 40px;
+}
+
+.create-task-heading {
+  margin-bottom: 35px;
+}
+
+.create-task-heading h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 36px;
+  margin: 15px 0 10px;
+}
+
+.create-task-heading p {
+  color: #66746B;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.create-task-container .form-label {
+  font-weight: 700;
+  font-size: 14px;
+  color: #263B32;
+}
+
+.create-task-container textarea {
+  resize: vertical;
+}
+
+.task-location-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 18px;
+  background: #F3E9D9;
+  border-radius: 12px;
+}
+
+.task-location-note > span {
+  font-size: 24px;
+}
+
+.task-location-note strong {
+  font-size: 14px;
+}
+
+.task-location-note p {
+  color: #66746B;
+  font-size: 13px;
+  margin: 5px 0 0;
+}
+
+@media (max-width: 576px) {
+  .create-task-container {
+    padding: 25px 20px;
+  }
+
+  .create-task-heading h2 {
+    font-size: 30px;
+  }
+}
