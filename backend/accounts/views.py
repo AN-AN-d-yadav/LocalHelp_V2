@@ -1,8 +1,8 @@
 
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view ,permission_classes
 from rest_framework.response import Response
 from rest_framework import status
-
+from rest_framework.permissions import IsAuthenticated
 from accounts.models import User
 from accounts.serializers import UserSerializer
 
@@ -30,3 +30,14 @@ def registerUser(request):
         serializer.errors,
         status=status.HTTP_400_BAD_REQUEST
     )
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def userProfile(request):
+
+    return Response({
+        "id": request.user.id,
+        "username": request.user.username,
+        "role": request.user.role
+    })
