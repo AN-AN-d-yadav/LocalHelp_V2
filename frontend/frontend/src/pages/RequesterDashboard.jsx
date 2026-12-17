@@ -6,7 +6,6 @@ function RequesterDashboard() {
   return (
     <div className="dashboard-page">
 
-      {/* Navbar */}
       <nav className="navbar dashboard-navbar">
         <div className="container">
           <Link to="/" className="dashboard-brand">
@@ -24,7 +23,6 @@ function RequesterDashboard() {
 
       <div className="container py-5">
 
-        {/* Welcome Section */}
         <div className="dashboard-welcome">
           <div>
             <span className="section-tag">REQUESTER DASHBOARD</span>
@@ -37,7 +35,6 @@ function RequesterDashboard() {
           </Link>
         </div>
 
-        {/* Summary Cards */}
         <div className="row g-4 my-4">
 
           <div className="col-md-4">
@@ -66,7 +63,6 @@ function RequesterDashboard() {
 
         </div>
 
-        {/* Recent Tasks */}
         <div className="dashboard-section">
           <div className="d-flex justify-content-between align-items-center mb-4">
             <h4>My Recent Tasks</h4>
@@ -83,6 +79,55 @@ function RequesterDashboard() {
             <Link to="/tasks/create" className="btn btn-primary-custom">
               Post Your First Task
             </Link>
+          </div>
+        </div>
+
+        {/* Quick Navigation */}
+        <div className="dashboard-section mt-4">
+          <h4 className="mb-4">Quick Access</h4>
+
+          <div className="row g-3">
+
+            <div className="col-md-4 col-sm-6">
+              <Link to="/notifications" className="dashboard-stat text-decoration-none">
+                <span>🔔</span>
+                <h5>Notifications</h5>
+                <p>Stay updated on your tasks</p>
+              </Link>
+            </div>
+
+            <div className="col-md-4 col-sm-6">
+              <Link to="/chat" className="dashboard-stat text-decoration-none">
+                <span>💬</span>
+                <h5>Messages</h5>
+                <p>Chat with your helpers</p>
+              </Link>
+            </div>
+
+            <div className="col-md-4 col-sm-6">
+              <Link to="/profile" className="dashboard-stat text-decoration-none">
+                <span>👤</span>
+                <h5>My Profile</h5>
+                <p>Manage your account</p>
+              </Link>
+            </div>
+
+            <div className="col-md-4 col-sm-6">
+              <Link to="/reviews" className="dashboard-stat text-decoration-none">
+                <span>⭐</span>
+                <h5>Reviews</h5>
+                <p>View community feedback</p>
+              </Link>
+            </div>
+
+            <div className="col-md-4 col-sm-6">
+              <Link to="/help" className="dashboard-stat text-decoration-none">
+                <span>❓</span>
+                <h5>Help & Support</h5>
+                <p>Get assistance</p>
+              </Link>
+            </div>
+
           </div>
         </div>
 

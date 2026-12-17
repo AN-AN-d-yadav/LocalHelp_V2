@@ -6,7 +6,6 @@ function HelperDashboard() {
   return (
     <div className="dashboard-page">
 
-      {/* Navbar */}
       <nav className="navbar dashboard-navbar">
         <div className="container">
           <Link to="/" className="dashboard-brand">
@@ -24,16 +23,18 @@ function HelperDashboard() {
 
       <div className="container py-5">
 
-        {/* Welcome Section */}
         <div className="dashboard-welcome">
           <div>
             <span className="section-tag">HELPER DASHBOARD</span>
             <h2>Make a difference today!</h2>
             <p>Find people nearby who could use a helping hand.</p>
           </div>
+
+          <Link to="/available-tasks" className="btn btn-primary-custom">
+            Find Tasks
+          </Link>
         </div>
 
-        {/* Summary Cards */}
         <div className="row g-4 my-4">
 
           <div className="col-md-4">
@@ -62,7 +63,6 @@ function HelperDashboard() {
 
         </div>
 
-        {/* Available Tasks */}
         <div className="dashboard-section">
           <div className="d-flex justify-content-between align-items-center mb-4">
             <h4>Available Near You</h4>
@@ -79,7 +79,6 @@ function HelperDashboard() {
           </div>
         </div>
 
-        {/* My Accepted Tasks */}
         <div className="dashboard-section">
           <div className="d-flex justify-content-between align-items-center mb-4">
             <h4>My Accepted Tasks</h4>
@@ -93,6 +92,55 @@ function HelperDashboard() {
               Tasks you accept will appear here.
               Start helping your neighbourhood!
             </p>
+          </div>
+        </div>
+
+        {/* Quick Access */}
+        <div className="dashboard-section mt-4">
+          <h4 className="mb-4">Quick Access</h4>
+
+          <div className="row g-3">
+
+            <div className="col-md-4 col-sm-6">
+              <Link to="/chat" className="dashboard-stat text-decoration-none">
+                <span>💬</span>
+                <h5>Messages</h5>
+                <p>Chat with requesters</p>
+              </Link>
+            </div>
+
+            <div className="col-md-4 col-sm-6">
+              <Link to="/notifications" className="dashboard-stat text-decoration-none">
+                <span>🔔</span>
+                <h5>Notifications</h5>
+                <p>Stay updated on tasks</p>
+              </Link>
+            </div>
+
+            <div className="col-md-4 col-sm-6">
+              <Link to="/profile" className="dashboard-stat text-decoration-none">
+                <span>👤</span>
+                <h5>My Profile</h5>
+                <p>Manage your account</p>
+              </Link>
+            </div>
+
+            <div className="col-md-4 col-sm-6">
+              <Link to="/reviews" className="dashboard-stat text-decoration-none">
+                <span>⭐</span>
+                <h5>My Reviews</h5>
+                <p>Check your ratings</p>
+              </Link>
+            </div>
+
+            <div className="col-md-4 col-sm-6">
+              <Link to="/help" className="dashboard-stat text-decoration-none">
+                <span>❓</span>
+                <h5>Help & Support</h5>
+                <p>Get assistance</p>
+              </Link>
+            </div>
+
           </div>
         </div>
 
