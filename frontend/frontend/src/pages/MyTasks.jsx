@@ -1,65 +1,22 @@
 
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link } from "react-router-dom";
+import CancelTaskModal from "../components/CancelTaskModal";
 import "./Dashboard.css";
-import "./TaskDetails.css";
+import "./MyTasks.css";
 
-function TaskDetails() {
-  const { id } = useParams();
-  const navigate = useNavigate();
-
-  const [task, setTask] = useState(null);
+function MyTasks() {
+  const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [accepting, setAccepting] = useState(false);
   const [error, setError] = useState("");
+  const [selectedTask, setSelectedTask] = useState(null);
+  const [cancelling, setCancelling] = useState(false);
 
-  useEffect(() => {
-    async function fetchTask() {
-      try {
-        const response = await fetch(
-          "http://127.0.0.1:8000/api/tasks/available/",
-          {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("accessToken")}`
-            }
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.error || "Unable to fetch task.");
-        }
-
-        const selectedTask = data.find(
-          (item) => String(item.id) === id
-        );
-
-        if (!selectedTask) {
-          throw new Error("Task not found or no longer available.");
-        }
-
-        setTask(selectedTask);
-
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchTask();
-  }, [id]);
-
-  async function handleAccept() {
-    setError("");
-    setAccepting(true);
-
+  async function fetchTasks() {
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/api/tasks/accept/${id}/`,
+        "http://127.0.0.1:8000/api/tasks/my-tasks/",
         {
-          method: "POST",
           headers: {
             Authorization: `Bearer ${localStorage.getItem("accessToken")}`
           }
@@ -69,112 +26,162 @@ function TaskDetails() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Unable to accept task.");
+        throw new Error(data.error || "Unable to fetch tasks.");
       }
 
-      alert("Task accepted successfully!");
-      navigate("/helper/my-tasks");
-
+      setTasks(data);
     } catch (err) {
       setError(err.message);
     } finally {
-      setAccepting(false);
+      setLoading(false);
     }
   }
 
-  if (loading) {
-    return <div className="dashboard-page text-center py-5">Loading task...</div>;
-  }
+  useEffect(() => {
+    fetchTasks();
+  }, []);
 
-  if (error && !task) {
-    return (
-      <div className="dashboard-page text-center py-5">
-        <div className="alert alert-danger">{error}</div>
-        <Link to="/available-tasks" className="btn btn-outline-custom">
-          Back to Tasks
-        </Link>
-      </div>
-    );
+  async function handleCancel(reason) {
+    setCancelling(true);
+    setError("");
+
+    try {
+      const response = await fetch(
+        `http://127.0.0.1:8000/api/tasks/cancel/${selectedTask.id}/`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            cancel_reason: reason
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to cancel task.");
+      }
+
+      setSelectedTask(null);
+      await fetchTasks();
+
+      alert("Task cancelled successfully!");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setCancelling(false);
+    }
   }
 
   return (
     <div className="dashboard-page">
-
       <nav className="navbar dashboard-navbar">
         <div className="container">
           <Link to="/" className="dashboard-brand">
             Local<span>Help</span>
           </Link>
 
-          <Link to="/available-tasks" className="back-home">
-            ← Back to Tasks
+          <Link to="/requester/dashboard" className="back-home">
+            ← Dashboard
           </Link>
         </div>
       </nav>
 
       <div className="container py-5">
+        <div className="my-tasks-heading">
+          <span className="section-tag">YOUR ACTIVITY</span>
+          <h2>My Tasks</h2>
+          <p>Keep track of the help you've requested from your neighbourhood.</p>
+        </div>
 
-        <div className="task-details-container">
-
-          <div className="task-details-header">
-            <span className="section-tag">TASK DETAILS</span>
-            <span className="task-status-badge">
-              {task.task_status}
-            </span>
+        <div className="my-tasks-toolbar">
+          <div>
+            <h5>All your tasks</h5>
+            <p>Manage and track your posted tasks.</p>
           </div>
 
-          <h2>{task.title}</h2>
+          <Link to="/tasks/create" className="btn btn-primary-custom">
+            + Post a Task
+          </Link>
+        </div>
 
-          <p className="task-posted-date">
-            Task ID: {task.id}
-          </p>
+        {loading && (
+          <p className="text-center">Loading your tasks...</p>
+        )}
 
-          <div className="task-budget-box">
-            <span>Offered Budget</span>
-            <h3>₹{task.price}</h3>
-          </div>
+        {error && (
+          <div className="alert alert-danger">{error}</div>
+        )}
 
-          <div className="task-info-block">
-            <h5>Description</h5>
-            <p>{task.description}</p>
-          </div>
+        {!loading && !error && tasks.length === 0 && (
+          <div className="my-tasks-empty text-center">
+            <div className="empty-icon">📋</div>
+            <h5>You haven't posted any tasks</h5>
+            <p>
+              Your posted tasks will appear here.
+              Create your first task and get help from nearby people.
+            </p>
 
-          <div className="task-info-block">
-            <h5>Task Information</h5>
-
-            <div className="task-info-row">
-              <span>Category ID</span>
-              <strong>{task.category}</strong>
-            </div>
-
-            <div className="task-info-row">
-              <span>Status</span>
-              <strong>{task.task_status}</strong>
-            </div>
-          </div>
-
-          {error && (
-            <div className="alert alert-danger">{error}</div>
-          )}
-
-          <div className="task-details-actions">
-            <button
-              className="btn btn-primary-custom"
-              onClick={handleAccept}
-              disabled={accepting}
-            >
-              {accepting ? "Accepting..." : "Accept Task"}
-            </button>
-
-            <Link to="/available-tasks" className="btn btn-outline-custom">
-              Go Back
+            <Link to="/tasks/create" className="btn btn-primary-custom">
+              Create Your First Task
             </Link>
           </div>
+        )}
 
-        </div>
+        {!loading && tasks.length > 0 && (
+          <div className="row g-4">
+            {tasks.map((task) => (
+              <div className="col-md-6 col-lg-4" key={task.id}>
+                <div className="card h-100 p-3">
+                  <div className="card-body">
+                    <h5 className="card-title">{task.title}</h5>
+
+                    <p className="card-text">{task.description}</p>
+
+                    <p className="mb-2">
+                      <strong>Budget:</strong> ₹{task.price}
+                    </p>
+
+                    <p className="mb-0">
+                      <strong>Status:</strong> {task.task_status}
+                    </p>
+
+                    <Link
+                      to={`/tasks/${task.id}`}
+                      className="btn btn-primary-custom mt-3"
+                    >
+                      View Details
+                    </Link>
+
+                    {["OPEN", "ACCEPTED"].includes(task.task_status) && (
+                      <button
+                        className="btn btn-outline-danger mt-3 ms-2"
+                        onClick={() => setSelectedTask(task)}
+                        disabled={cancelling}
+                      >
+                        Cancel Task
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
+
+      {selectedTask && (
+        <CancelTaskModal
+          onClose={() => setSelectedTask(null)}
+          onConfirm={handleCancel}
+        />
+      )}
     </div>
   );
 }
 
-export default TaskDetails;
+export default MyTasks;
