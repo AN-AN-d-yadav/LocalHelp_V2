@@ -49,3 +49,4 @@ dist/
 # Celery
 celerybeat-schedule
 celerybeat.pid
+
