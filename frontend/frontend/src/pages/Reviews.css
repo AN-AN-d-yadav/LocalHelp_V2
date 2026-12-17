@@ -1,0 +1,76 @@
+
+.reviews-heading {
+  margin-bottom: 30px;
+}
+
+.reviews-heading h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 40px;
+  margin: 12px 0 8px;
+}
+
+.reviews-heading p {
+  color: #66746B;
+}
+
+.reviews-container {
+  background: #FFFAF3;
+  border: 1px solid #F0DFCE;
+  border-radius: 20px;
+  padding: 35px;
+}
+
+.reviews-summary {
+  text-align: center;
+  padding: 20px;
+  border-bottom: 1px solid #F0DFCE;
+}
+
+.rating-number {
+  font-family: 'DM Serif Display', serif;
+  font-size: 55px;
+  color: #263B32;
+}
+
+.rating-stars {
+  color: #D99A42;
+  font-size: 25px;
+  letter-spacing: 4px;
+}
+
+.reviews-summary p {
+  color: #66746B;
+  margin-top: 8px;
+}
+
+.reviews-empty {
+  text-align: center;
+  padding: 55px 15px;
+}
+
+.reviews-empty div {
+  font-size: 45px;
+  margin-bottom: 15px;
+}
+
+.reviews-empty h5 {
+  font-weight: 800;
+  color: #263B32;
+}
+
+.reviews-empty p {
+  max-width: 420px;
+  margin: 10px auto 0;
+  color: #66746B;
+  line-height: 1.7;
+}
+
+@media (max-width: 576px) {
+  .reviews-heading h2 {
+    font-size: 34px;
+  }
+
+  .reviews-container {
+    padding: 20px;
+  }
+}
