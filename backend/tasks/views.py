@@ -3,11 +3,11 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
-from tasks.serializers import TaskCreateSerializer, TaskDetailSerializer, TaskListSerializer
+from tasks.serializers import TaskCreateSerializer, TaskDetailSerializer, TaskListSerializer , TaskOfferSerializer , TaskDispatchSerializer
 from datetime import timedelta
 from django.utils import timezone
 from django.contrib.auth.hashers import make_password, check_password
-from tasks.models import TaskCompletionOTP, Task, TaskStatus, TaskDispatch
+from tasks.models import TaskCompletionOTP, Task, TaskStatus, TaskDispatch , TaskOffer
 from django.db import transaction
 
 import math
@@ -94,6 +94,7 @@ def availableTasks(request):
     return Response(serializer.data, status=status.HTTP_200_OK)
 
 
+
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def acceptTask(request, task_id):
@@ -104,29 +105,61 @@ def acceptTask(request, task_id):
             status=status.HTTP_403_FORBIDDEN
         )
 
-    try:
-        task = Task.objects.get(id=task_id)
-    except Task.DoesNotExist:
-        return Response(
-            {"error": "Task not found"},
-            status=status.HTTP_404_NOT_FOUND
+    with transaction.atomic():
+
+        try:
+            task = Task.objects.select_for_update().get(id=task_id)
+        except Task.DoesNotExist:
+            return Response(
+                {"error": "Task not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        if task.task_status != TaskStatus.OPEN:
+            return Response(
+                {"error": "Task is not available"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            offer = TaskOffer.objects.get(
+                task=task,
+                helper=request.user,
+                status=TaskOffer.OfferStatus.PENDING
+            )
+        except TaskOffer.DoesNotExist:
+            return Response(
+                {"error": "No pending offer found for this task"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        task.accepted_by = request.user
+        task.task_status = TaskStatus.ACCEPTED
+        task.accepted_at = timezone.now()
+        task.save()
+
+        offer.status = TaskOffer.OfferStatus.ACCEPTED
+        offer.save(update_fields=['status'])
+
+        TaskOffer.objects.filter(
+            task=task,
+            status=TaskOffer.OfferStatus.PENDING
+        ).exclude(
+            helper=request.user
+        ).update(
+            status=TaskOffer.OfferStatus.EXPIRED
         )
 
-    if task.task_status != TaskStatus.OPEN:
-        return Response(
-            {"error": "Task is not available"},
-            status=status.HTTP_400_BAD_REQUEST
+        TaskDispatch.objects.filter(task=task).update(
+            is_active=False,
+            helper_assigned=True
         )
-
-    task.accepted_by = request.user
-    task.task_status = TaskStatus.ACCEPTED
-    task.accepted_at = timezone.now()
-    task.save()
 
     return Response(
         TaskDetailSerializer(task).data,
         status=status.HTTP_200_OK
     )
+
 
 
 @api_view(['GET'])
@@ -411,5 +444,87 @@ def increaseTaskFare(request, task_id):
             "current_fare": dispatch.current_fare,
             "expires_at": dispatch.expires_at
         },
+        status=status.HTTP_200_OK
+    )
+
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def myTaskOffers(request):
+
+    if request.user.role != "HELPER":
+        return Response(
+            {"error": "Only helpers can view task offers"},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
+    offers = TaskOffer.objects.filter(
+        helper=request.user,
+        status=TaskOffer.OfferStatus.PENDING
+    ).select_related('task')
+
+    serializer = TaskOfferSerializer(offers, many=True)
+
+    return Response(
+        serializer.data,
+        status=status.HTTP_200_OK
+    )
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def rejectTaskOffer(request, task_id):
+
+    if request.user.role != "HELPER":
+        return Response(
+            {"error": "Only helpers can reject task offers"},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
+    try:
+        offer = TaskOffer.objects.get(
+            task_id=task_id,
+            helper=request.user,
+            status=TaskOffer.OfferStatus.PENDING
+        )
+    except TaskOffer.DoesNotExist:
+        return Response(
+            {"error": "Pending task offer not found"},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    offer.status = TaskOffer.OfferStatus.REJECTED
+    offer.save(update_fields=['status'])
+
+    return Response(
+        {"message": "Task offer rejected successfully"},
+        status=status.HTTP_200_OK
+    )
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def taskDispatchStatus(request, task_id):
+
+    if request.user.role != "REQUESTER":
+        return Response(
+            {"error": "Only requesters can view dispatch status"},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
+    try:
+        dispatch = TaskDispatch.objects.select_related('task').get(
+            task_id=task_id,
+            task__created_by=request.user
+        )
+    except TaskDispatch.DoesNotExist:
+        return Response(
+            {"error": "Task dispatch not found"},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    serializer = TaskDispatchSerializer(dispatch)
+
+    return Response(
+        serializer.data,
         status=status.HTTP_200_OK
     )

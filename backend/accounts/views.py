@@ -5,7 +5,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from accounts.models import User
 from accounts.serializers import UserSerializer, ProfileUpdateSerializer , PasswordChangeSerializer , HelperLocationSerializer , HelperAvailabilitySerializer
-
+from tasks.models import TaskDispatch, TaskOffer
 
 @api_view(['POST'])
 def registerUser(request):
@@ -135,6 +135,9 @@ def updateHelperLocation(request):
         status=status.HTTP_400_BAD_REQUEST
     )
 
+
+
+
 @api_view(['PATCH'])
 @permission_classes([IsAuthenticated])
 def updateHelperAvailability(request):
@@ -145,6 +148,8 @@ def updateHelperAvailability(request):
             status=status.HTTP_403_FORBIDDEN
         )
 
+    was_available = request.user.is_available
+
     serializer = HelperAvailabilitySerializer(
         request.user,
         data=request.data,
@@ -153,12 +158,44 @@ def updateHelperAvailability(request):
 
     if serializer.is_valid():
 
-        serializer.save()
+        helper = serializer.save()
+
+        # Helper has just come online.
+        if not was_available and helper.is_available:
+
+            dispatches = TaskDispatch.objects.filter(
+                is_active=True,
+                helper_assigned=False
+            ).select_related('task')
+
+            for dispatch in dispatches:
+
+                offer, created = TaskOffer.objects.get_or_create(
+                    task=dispatch.task,
+                    helper=helper,
+                    defaults={
+                        'status': TaskOffer.OfferStatus.EXPIRED
+                    }
+                )
+
+                if not created and offer.status == TaskOffer.OfferStatus.PENDING:
+                    offer.status = TaskOffer.OfferStatus.EXPIRED
+                    offer.save(update_fields=['status'])
+
+        # Helper has just gone offline.
+        elif was_available and not helper.is_available:
+
+            TaskOffer.objects.filter(
+                helper=helper,
+                status=TaskOffer.OfferStatus.PENDING
+            ).update(
+                status=TaskOffer.OfferStatus.EXPIRED
+            )
 
         return Response(
             {
                 "message": "Availability updated successfully",
-                "is_available": request.user.is_available
+                "is_available": helper.is_available
             },
             status=status.HTTP_200_OK
         )
@@ -167,3 +204,4 @@ def updateHelperAvailability(request):
         serializer.errors,
         status=status.HTTP_400_BAD_REQUEST
     )
+

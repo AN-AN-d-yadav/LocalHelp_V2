@@ -152,3 +152,43 @@ class TaskDispatch(models.Model):
 
     is_active = models.BooleanField(default=True)
     helper_assigned = models.BooleanField(default=False)
+
+
+class TaskOffer(models.Model):
+
+    class OfferStatus(models.TextChoices):
+        PENDING = "PENDING", "Pending"
+        ACCEPTED = "ACCEPTED", "Accepted"
+        REJECTED = "REJECTED", "Rejected"
+        EXPIRED = "EXPIRED", "Expired"
+
+    task = models.ForeignKey(
+        Task,
+        on_delete=models.CASCADE,
+        related_name="offers"
+    )
+
+    helper = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="task_offers"
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=OfferStatus.choices,
+        default=OfferStatus.PENDING
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["task", "helper"],
+                name="unique_task_helper_offer"
+            )
+        ]
+
+    def __str__(self):
+        return f"Offer for Task #{self.task_id} - {self.helper.username}"

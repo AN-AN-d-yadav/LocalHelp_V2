@@ -31,4 +31,19 @@ path(
     views.increaseTaskFare,
     name='increase_task_fare'
 ),
+
+path('my-offers/', views.myTaskOffers, name='my_task_offers'),
+
+path(
+    'reject-offer/<int:task_id>/',
+    views.rejectTaskOffer,
+    name='reject_task_offer'
+),
+
+path(
+    'dispatch-status/<int:task_id>/',
+    views.taskDispatchStatus,
+    name='task_dispatch_status'
+),
+
 ]
