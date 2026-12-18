@@ -1,7 +1,32 @@
-import { Link } from "react-router-dom";
+
+import { Link, useNavigate } from "react-router-dom";
 import "./Landing.css";
 
 function Landing() {
+  const navigate = useNavigate();
+
+  // Get the current user's authentication details
+  const accessToken = localStorage.getItem("accessToken");
+  const user = JSON.parse(localStorage.getItem("user") || "null");
+
+  // Check whether the user is logged in
+  const isLoggedIn = Boolean(accessToken && user);
+
+  // Select dashboard according to the user's role
+  const dashboardPath =
+    user?.role === "REQUESTER"
+      ? "/requester/dashboard"
+      : "/helper/dashboard";
+
+  // Clear authentication data and redirect to Login
+  function handleLogout() {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    localStorage.removeItem("user");
+
+    navigate("/login", { replace: true });
+  }
+
   return (
     <div className="landing-page">
       {/* Navbar */}
@@ -28,11 +53,13 @@ function Landing() {
                   How it works
                 </a>
               </li>
+
               <li className="nav-item">
                 <a className="nav-link" href="#services">
                   Services
                 </a>
               </li>
+
               <li className="nav-item">
                 <a className="nav-link" href="#about">
                   About
@@ -40,14 +67,32 @@ function Landing() {
               </li>
             </ul>
 
+            {/* Show different buttons based on authentication status */}
             <div className="d-flex gap-2">
-              <Link to="/login" className="btn btn-login">
-                Log in
-              </Link>
+              {isLoggedIn ? (
+                <>
+                  <Link to={dashboardPath} className="btn btn-primary-custom">
+                    My Dashboard
+                  </Link>
 
-              <Link to="/register" className="btn btn-primary-custom">
-                Get Started
-              </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="btn btn-login"
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link to="/login" className="btn btn-login">
+                    Log in
+                  </Link>
+
+                  <Link to="/register" className="btn btn-primary-custom">
+                    Get Started
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -74,12 +119,19 @@ function Landing() {
               </p>
 
               <div className="hero-buttons">
-                <Link to="/register" className="btn btn-primary-custom">
-                  Find Help Nearby <span>→</span>
+                <Link
+                  to={isLoggedIn ? dashboardPath : "/register"}
+                  className="btn btn-primary-custom"
+                >
+                  {isLoggedIn ? "Go to Dashboard" : "Find Help Nearby"}{" "}
+                  <span>→</span>
                 </Link>
 
-                <Link to="/register" className="btn btn-outline-custom">
-                  Become a Helper
+                <Link
+                  to={isLoggedIn ? dashboardPath : "/register"}
+                  className="btn btn-outline-custom"
+                >
+                  {isLoggedIn ? "Open Dashboard" : "Become a Helper"}
                 </Link>
               </div>
 
@@ -161,6 +213,7 @@ function Landing() {
                 What do you need <span>help with?</span>
               </h2>
             </div>
+
             <p>
               From everyday errands to those little tasks you've been putting
               off.
@@ -220,8 +273,11 @@ function Landing() {
               help makes a difference.
             </p>
 
-            <Link to="/register" className="btn btn-primary-custom">
-              Join the Community →
+            <Link
+              to={isLoggedIn ? dashboardPath : "/register"}
+              className="btn btn-primary-custom"
+            >
+              {isLoggedIn ? "Go to Dashboard →" : "Join the Community →"}
             </Link>
           </div>
         </div>
