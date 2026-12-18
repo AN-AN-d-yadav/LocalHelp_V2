@@ -1,10 +1,12 @@
 
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
 import "./Login.css";
 
 function Login() {
   const navigate = useNavigate();
+  const { login, logout } = useContext(AuthContext);
 
   const [formData, setFormData] = useState({
     username: "",
@@ -27,7 +29,6 @@ function Login() {
     setLoading(true);
 
     try {
-      // Get JWT tokens
       const loginResponse = await fetch(
         "http://127.0.0.1:8000/api/accounts/login/",
         {
@@ -45,11 +46,8 @@ function Login() {
         throw new Error("Invalid username or password.");
       }
 
-      // Save tokens before fetching profile
-      localStorage.setItem("accessToken", tokenData.access);
       localStorage.setItem("refreshToken", tokenData.refresh);
 
-      // Get user profile
       const profileResponse = await fetch(
         "http://127.0.0.1:8000/api/accounts/profile/",
         {
@@ -69,10 +67,9 @@ function Login() {
         throw new Error("Invalid user role.");
       }
 
-      // Save user information
-      localStorage.setItem("user", JSON.stringify(userData));
+      // Update shared authentication state.
+      login(userData, tokenData.access);
 
-      // Redirect according to role
       if (userData.role === "REQUESTER") {
         navigate("/requester/dashboard", { replace: true });
       } else {
@@ -80,10 +77,7 @@ function Login() {
       }
 
     } catch (err) {
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("refreshToken");
-      localStorage.removeItem("user");
-
+      logout();
       setError(err.message || "Something went wrong.");
     } finally {
       setLoading(false);

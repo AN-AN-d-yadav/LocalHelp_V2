@@ -1,35 +1,27 @@
 
+import { useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
 import "./Landing.css";
 
 function Landing() {
   const navigate = useNavigate();
+  const { user, accessToken, logout } = useContext(AuthContext);
 
-  // Get the current user's authentication details
-  const accessToken = localStorage.getItem("accessToken");
-  const user = JSON.parse(localStorage.getItem("user") || "null");
-
-  // Check whether the user is logged in
   const isLoggedIn = Boolean(accessToken && user);
 
-  // Select dashboard according to the user's role
   const dashboardPath =
     user?.role === "REQUESTER"
       ? "/requester/dashboard"
       : "/helper/dashboard";
 
-  // Clear authentication data and redirect to Login
   function handleLogout() {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("user");
-
+    logout();
     navigate("/login", { replace: true });
   }
 
   return (
     <div className="landing-page">
-      {/* Navbar */}
       <nav className="navbar navbar-expand-lg landing-navbar">
         <div className="container">
           <Link className="navbar-brand brand-logo" to="/">
@@ -67,7 +59,6 @@ function Landing() {
               </li>
             </ul>
 
-            {/* Show different buttons based on authentication status */}
             <div className="d-flex gap-2">
               {isLoggedIn ? (
                 <>
@@ -75,10 +66,7 @@ function Landing() {
                     My Dashboard
                   </Link>
 
-                  <button
-                    onClick={handleLogout}
-                    className="btn btn-login"
-                  >
+                  <button onClick={handleLogout} className="btn btn-login">
                     Logout
                   </button>
                 </>
@@ -98,7 +86,6 @@ function Landing() {
         </div>
       </nav>
 
-      {/* Hero Section */}
       <section className="hero-section">
         <div className="container">
           <div className="row align-items-center">
@@ -155,7 +142,6 @@ function Landing() {
         </div>
       </section>
 
-      {/* How It Works */}
       <section className="how-it-works" id="how-it-works">
         <div className="container">
           <div className="section-heading text-center">
@@ -203,7 +189,6 @@ function Landing() {
         </div>
       </section>
 
-      {/* Services */}
       <section className="services-section" id="services">
         <div className="container">
           <div className="services-header">
@@ -256,7 +241,6 @@ function Landing() {
         </div>
       </section>
 
-      {/* Community CTA */}
       <section className="community-cta" id="about">
         <div className="container">
           <div className="community-content text-center">

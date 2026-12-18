@@ -1,18 +1,18 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
 import { apiFetch } from "../services/api";
 import "./Dashboard.css";
 
 function HelperDashboard() {
   const navigate = useNavigate();
+  const { user, logout } = useContext(AuthContext);
 
   const [availableTasks, setAvailableTasks] = useState([]);
   const [acceptedTasks, setAcceptedTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  const user = JSON.parse(localStorage.getItem("user") || "null");
 
   useEffect(() => {
     async function fetchDashboardData() {
@@ -56,12 +56,11 @@ function HelperDashboard() {
   const recentAvailableTasks = availableTasks.slice(0, 3);
   const recentAcceptedTasks = acceptedTasks.slice(0, 3);
 
+  // Context logout clears authentication data and updates shared state.
+  // replace prevents reopening the Dashboard through browser history.
   function handleLogout() {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("user");
-
-    navigate("/login");
+    logout();
+    navigate("/login", { replace: true });
   }
 
   return (

@@ -1,12 +1,14 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiFetch } from "../services/api";
+import { AuthContext } from "../context/AuthContext";
 import "./Dashboard.css";
 import "./Profile.css";
 
 function Profile() {
   const navigate = useNavigate();
+  const { logout } = useContext(AuthContext);
 
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -16,7 +18,6 @@ function Profile() {
     async function fetchProfile() {
       try {
         const response = await apiFetch("/accounts/profile/");
-
         const data = await response.json();
 
         if (!response.ok) {
@@ -34,12 +35,10 @@ function Profile() {
     fetchProfile();
   }, []);
 
+  // Context logout clears authentication data and updates shared state.
   function handleLogout() {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("user");
-
-    navigate("/login");
+    logout();
+    navigate("/login", { replace: true });
   }
 
   if (loading) {

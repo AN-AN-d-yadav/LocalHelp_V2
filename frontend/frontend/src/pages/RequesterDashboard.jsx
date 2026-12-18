@@ -1,17 +1,17 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
 import { apiFetch } from "../services/api";
 import "./Dashboard.css";
 
 function RequesterDashboard() {
   const navigate = useNavigate();
+  const { user, logout } = useContext(AuthContext);
 
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  const user = JSON.parse(localStorage.getItem("user") || "null");
 
   useEffect(() => {
     async function fetchTasks() {
@@ -46,13 +46,10 @@ function RequesterDashboard() {
 
   const recentTasks = tasks.slice(0, 3);
 
-  // Clear authentication data and replace the current history entry with Login.
-  // This prevents the Dashboard from reopening through the browser's Back button.
+  // Context logout clears authentication data and updates shared state.
+  // replace prevents returning to the Dashboard through browser history.
   function handleLogout() {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("user");
-
+    logout();
     navigate("/login", { replace: true });
   }
 
