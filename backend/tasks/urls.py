@@ -25,4 +25,10 @@ urlpatterns = [
     views.verifyCompletionOTP,
     name='verify_completion_otp'
 ),
+
+path(
+    'increase-fare/<int:task_id>/',
+    views.increaseTaskFare,
+    name='increase_task_fare'
+),
 ]

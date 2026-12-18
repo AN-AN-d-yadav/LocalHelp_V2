@@ -165,3 +165,13 @@ CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
+
+
+from celery.schedules import crontab
+
+CELERY_BEAT_SCHEDULE = {
+    'update-dispatch-radius': {
+        'task': 'tasks.tasks.update_dispatch_radius',
+        'schedule': 5.0,
+    },
+}

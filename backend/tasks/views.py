@@ -342,3 +342,74 @@ def calculate_distance(lat1, lon1, lat2, lon2):
     return earth_radius * c
 
 
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def increaseTaskFare(request, task_id):
+
+    try:
+        dispatch = TaskDispatch.objects.select_related('task').get(
+            task_id=task_id
+        )
+    except TaskDispatch.DoesNotExist:
+        return Response(
+            {"error": "Task dispatch not found"},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    task = dispatch.task
+
+    if task.created_by != request.user:
+        return Response(
+            {"error": "You cannot increase this task's fare"},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
+    if not dispatch.is_active or task.task_status != TaskStatus.OPEN:
+        return Response(
+            {"error": "Fare cannot be increased for this task"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    new_fare = request.data.get('fare')
+
+    if new_fare is None:
+        return Response(
+            {"error": "New fare is required"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    try:
+        new_fare = float(new_fare)
+    except (ValueError, TypeError):
+        return Response(
+            {"error": "Invalid fare amount"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    max_fare = float(dispatch.original_fare) * 1.30
+
+    if new_fare <= float(dispatch.current_fare):
+        return Response(
+            {"error": "New fare must be greater than current fare"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    if new_fare > max_fare:
+        return Response(
+            {"error": f"Maximum allowed fare is {max_fare:.2f}"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    dispatch.current_fare = new_fare
+    dispatch.save(update_fields=['current_fare'])
+
+    return Response(
+        {
+            "message": "Fare increased successfully",
+            "original_fare": dispatch.original_fare,
+            "current_fare": dispatch.current_fare,
+            "expires_at": dispatch.expires_at
+        },
+        status=status.HTTP_200_OK
+    )
