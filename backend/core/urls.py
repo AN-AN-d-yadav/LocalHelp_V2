@@ -10,6 +10,8 @@ urlpatterns = [
     path('api/tasks/', include('tasks.urls')),
     path('api/notifications/', include('notifications.urls')),
     path('api/messaging/', include('messaging.urls')),
+    path('api/reviews/', include('reviews.urls')),
+    path('api/payments/', include('payments.urls')),
 ]
 
 if settings.DEBUG:
