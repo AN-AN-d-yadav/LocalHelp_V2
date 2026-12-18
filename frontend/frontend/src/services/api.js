@@ -49,33 +49,48 @@ export async function apiFetch(endpoint, options = {}) {
     });
   };
 
-  let response = await makeRequest(accessToken);
+  let response;
 
-  if (response.status === 401) {
-    try {
-      // Reuse an ongoing refresh request if another API call
-      // has already started refreshing the access token.
-      if (!refreshPromise) {
-        refreshPromise = refreshAccessToken();
+  try {
+    response = await makeRequest(accessToken);
+
+    if (response.status === 401) {
+      try {
+        // Reuse an ongoing refresh request if another API call
+        // has already started refreshing the access token.
+        if (!refreshPromise) {
+          refreshPromise = refreshAccessToken();
+        }
+
+        accessToken = await refreshPromise;
+        response = await makeRequest(accessToken);
+
+      } catch (error) {
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+        localStorage.removeItem("user");
+
+        window.location.href = "/login";
+
+        throw error;
+
+      } finally {
+        refreshPromise = null;
       }
-
-      accessToken = await refreshPromise;
-
-      response = await makeRequest(accessToken);
-
-    } catch (error) {
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("refreshToken");
-      localStorage.removeItem("user");
-
-      window.location.href = "/login";
-
-      throw error;
-
-    } finally {
-      refreshPromise = null;
     }
-  }
 
-  return response;
+    return response;
+
+  } catch (error) {
+    // Preserve authentication errors instead of showing network errors.
+    if (error.message === "Session expired" ||
+        error.message === "Unable to refresh token") {
+      throw error;
+    }
+
+    // Fetch throws when the server cannot be reached or the network fails.
+    throw new Error(
+      "Unable to connect to server. Please check your connection and try again."
+    );
+  }
 }

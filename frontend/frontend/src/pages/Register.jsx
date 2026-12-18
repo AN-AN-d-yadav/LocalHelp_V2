@@ -28,6 +28,31 @@ function Register() {
     e.preventDefault();
     setError("");
 
+    if (formData.username.trim().length < 3) {
+      setError("Username must contain at least 3 characters.");
+      return;
+    }
+
+    if (formData.password.length < 8) {
+      setError("Password must contain at least 8 characters.");
+      return;
+    }
+
+    if (!/[A-Z]/.test(formData.password)) {
+      setError("Password must contain at least one uppercase letter.");
+      return;
+    }
+
+    if (!/[a-z]/.test(formData.password)) {
+      setError("Password must contain at least one lowercase letter.");
+      return;
+    }
+
+    if (!/[0-9]/.test(formData.password)) {
+      setError("Password must contain at least one number.");
+      return;
+    }
+
     if (formData.password !== formData.confirmPassword) {
       setError("Passwords do not match.");
       return;
@@ -49,8 +74,8 @@ function Register() {
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
-            username: formData.username,
-            email: formData.email,
+            username: formData.username.trim(),
+            email: formData.email.trim(),
             password: formData.password,
             role: formData.role
           })
@@ -130,6 +155,9 @@ function Register() {
                     onChange={handleChange}
                     required
                   />
+                  <small className="text-muted">
+                    Minimum 8 characters, including uppercase, lowercase and a number.
+                  </small>
                 </div>
 
                 <div className="mb-3">

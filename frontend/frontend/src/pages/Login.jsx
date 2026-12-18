@@ -25,7 +25,20 @@ function Login() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+
+    if (loading) return;
+
     setError("");
+
+    const username = formData.username.trim();
+    const password = formData.password;
+
+    // Prevent submitting empty or whitespace-only credentials.
+    if (!username || !password.trim()) {
+      setError("Please enter your username and password.");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -36,7 +49,10 @@ function Login() {
           headers: {
             "Content-Type": "application/json"
           },
-          body: JSON.stringify(formData)
+          body: JSON.stringify({
+            username,
+            password
+          })
         }
       );
 
@@ -67,7 +83,7 @@ function Login() {
         throw new Error("Invalid user role.");
       }
 
-      // Update shared authentication state.
+      // Update shared authentication state after successful login.
       login(userData, tokenData.access);
 
       if (userData.role === "REQUESTER") {

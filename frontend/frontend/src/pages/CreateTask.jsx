@@ -27,7 +27,36 @@ function CreateTask() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+
+    if (loading) return;
+
     setError("");
+
+    const title = formData.title.trim();
+    const description = formData.description.trim();
+    const price = Number(formData.price);
+
+    // Validate task details before sending the API request.
+    if (title.length < 5) {
+      setError("Task title must contain at least 5 characters.");
+      return;
+    }
+
+    if (description.length < 10) {
+      setError("Description must contain at least 10 characters.");
+      return;
+    }
+
+    if (!formData.category) {
+      setError("Please select a task category.");
+      return;
+    }
+
+    if (!formData.price || !Number.isFinite(price) || price <= 0) {
+      setError("Please enter a valid budget greater than zero.");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -37,8 +66,10 @@ function CreateTask() {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          ...formData,
-          price: Number(formData.price)
+          title,
+          description,
+          category: formData.category,
+          price
         })
       });
 
@@ -95,6 +126,7 @@ function CreateTask() {
                 value={formData.title}
                 onChange={handleChange}
                 required
+                minLength="5"
               />
             </div>
 
@@ -108,6 +140,7 @@ function CreateTask() {
                 value={formData.description}
                 onChange={handleChange}
                 required
+                minLength="10"
               ></textarea>
             </div>
 
@@ -138,6 +171,7 @@ function CreateTask() {
                 className="form-control auth-input"
                 placeholder="Enter your budget"
                 min="1"
+                step="1"
                 value={formData.price}
                 onChange={handleChange}
                 required

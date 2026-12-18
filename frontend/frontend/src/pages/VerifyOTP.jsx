@@ -16,6 +16,13 @@ function VerifyOTP() {
   async function handleVerify(e) {
     e.preventDefault();
 
+    if (loading) return;
+
+    if (!id || !/^\d+$/.test(id)) {
+      setError("Invalid task ID.");
+      return;
+    }
+
     if (!/^\d{4}$/.test(otp)) {
       setError("Please enter a valid 4-digit OTP.");
       return;
@@ -41,8 +48,9 @@ function VerifyOTP() {
 
       alert("Task completed successfully!");
       navigate("/my-tasks");
+
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Something went wrong.");
     } finally {
       setLoading(false);
     }
@@ -86,6 +94,7 @@ function VerifyOTP() {
               placeholder="••••"
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+              required
             />
 
             {error && (
