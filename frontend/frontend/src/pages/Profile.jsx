@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { apiFetch } from "../services/api";
 import "./Dashboard.css";
 import "./Profile.css";
 
@@ -14,14 +15,7 @@ function Profile() {
   useEffect(() => {
     async function fetchProfile() {
       try {
-        const response = await fetch(
-          "http://127.0.0.1:8000/api/accounts/profile/",
-          {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("accessToken")}`
-            }
-          }
-        );
+        const response = await apiFetch("/accounts/profile/");
 
         const data = await response.json();
 

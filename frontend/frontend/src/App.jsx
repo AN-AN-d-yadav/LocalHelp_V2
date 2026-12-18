@@ -1,4 +1,6 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -17,33 +19,215 @@ import HelpSupport from "./pages/HelpSupport";
 import TaskProgress from "./pages/TaskProgress";
 import VerifyOTP from "./pages/VerifyOTP";
 import Payment from "./pages/Payment";
+import Unauthorized from "./pages/Unauthorized";
+
+// Protected Routes
+function ProtectedRoute({ children, allowedRoles }) {
+  const accessToken = localStorage.getItem("accessToken");
+  const user = JSON.parse(localStorage.getItem("user") || "null");
+
+  if (!accessToken || !user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <Unauthorized />;
+  }
+
+  return children;
+}
+
+// Authentication Routes
+function AuthRoute({ children }) {
+  const accessToken = localStorage.getItem("accessToken");
+  const user = JSON.parse(localStorage.getItem("user") || "null");
+
+  if (accessToken && user) {
+    return (
+      <Navigate
+        to={
+          user.role === "REQUESTER"
+            ? "/requester/dashboard"
+            : "/helper/dashboard"
+        }
+        replace
+      />
+    );
+  }
+
+  return children;
+}
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
+
+        {/* Public Routes */}
         <Route path="/" element={<Landing />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/requester/dashboard" element={<RequesterDashboard />} />
-        <Route path="/helper/dashboard" element={<HelperDashboard />} />
-        <Route path="/tasks/create" element={<CreateTask />} />
-        <Route path="/available-tasks" element={<AvailableTasks />} />
-        <Route path="/my-tasks" element={<MyTasks />} />
-        <Route path="/helper/my-tasks" element={<HelperMyTasks />} />
-        <Route path="/tasks/:id" element={<TaskDetails />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/notifications" element={<Notifications />} />
-        <Route path="/chat" element={<Chat />} />
-        <Route path="/reviews" element={<Reviews />} />
-        <Route path="/help" element={<HelpSupport />} />
-        <Route path="/tasks/:id/progress" element={<TaskProgress />} />
-        <Route path="/verify-otp/:id" element={<VerifyOTP />} />
-        <Route path="/payment/:id" element={<Payment />} />
+
+        <Route
+          path="/login"
+          element={
+            <AuthRoute>
+              <Login />
+            </AuthRoute>
+          }
+        />
+
+        <Route
+          path="/register"
+          element={
+            <AuthRoute>
+              <Register />
+            </AuthRoute>
+          }
+        />
+
+        {/* Requester Routes */}
+        <Route
+          path="/requester/dashboard"
+          element={
+            <ProtectedRoute allowedRoles={["REQUESTER"]}>
+              <RequesterDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/tasks/create"
+          element={
+            <ProtectedRoute allowedRoles={["REQUESTER"]}>
+              <CreateTask />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/my-tasks"
+          element={
+            <ProtectedRoute allowedRoles={["REQUESTER"]}>
+              <MyTasks />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/verify-otp/:id"
+          element={
+            <ProtectedRoute allowedRoles={["REQUESTER"]}>
+              <VerifyOTP />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/payment/:id"
+          element={
+            <ProtectedRoute allowedRoles={["REQUESTER"]}>
+              <Payment />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Helper Routes */}
+        <Route
+          path="/helper/dashboard"
+          element={
+            <ProtectedRoute allowedRoles={["HELPER"]}>
+              <HelperDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/available-tasks"
+          element={
+            <ProtectedRoute allowedRoles={["HELPER"]}>
+              <AvailableTasks />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/helper/my-tasks"
+          element={
+            <ProtectedRoute allowedRoles={["HELPER"]}>
+              <HelperMyTasks />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/tasks/:id"
+          element={
+            <ProtectedRoute allowedRoles={["HELPER"]}>
+              <TaskDetails />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/tasks/:id/progress"
+          element={
+            <ProtectedRoute allowedRoles={["HELPER"]}>
+              <TaskProgress />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Routes accessible by both roles */}
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/notifications"
+          element={
+            <ProtectedRoute>
+              <Notifications />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/chat"
+          element={
+            <ProtectedRoute>
+              <Chat />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/reviews"
+          element={
+            <ProtectedRoute>
+              <Reviews />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/help"
+          element={
+            <ProtectedRoute>
+              <HelpSupport />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Unknown Routes */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+
       </Routes>
     </BrowserRouter>
   );
 }
 
 export default App;
-

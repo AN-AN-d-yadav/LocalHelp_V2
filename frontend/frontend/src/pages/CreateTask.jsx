@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { apiFetch } from "../services/api";
 import "./Dashboard.css";
 import "./CreateTask.css";
 
@@ -30,20 +31,16 @@ function CreateTask() {
     setLoading(true);
 
     try {
-      const response = await fetch(
-        "http://127.0.0.1:8000/api/tasks/create/",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("accessToken")}`
-          },
-          body: JSON.stringify({
-            ...formData,
-            price: Number(formData.price)
-          })
-        }
-      );
+      const response = await apiFetch("/tasks/create/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          ...formData,
+          price: Number(formData.price)
+        })
+      });
 
       const data = await response.json();
 

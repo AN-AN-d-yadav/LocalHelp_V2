@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { apiFetch } from "../services/api";
 import CancelTaskModal from "../components/CancelTaskModal";
 import "./Dashboard.css";
 import "./MyTasks.css";
@@ -14,14 +15,7 @@ function MyTasks() {
 
   async function fetchTasks() {
     try {
-      const response = await fetch(
-        "http://127.0.0.1:8000/api/tasks/my-tasks/",
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("accessToken")}`
-          }
-        }
-      );
+      const response = await apiFetch("/tasks/my-tasks/");
 
       const data = await response.json();
 
@@ -46,12 +40,11 @@ function MyTasks() {
     setError("");
 
     try {
-      const response = await fetch(
-        `http://127.0.0.1:8000/api/tasks/cancel/${selectedTask.id}/`,
+      const response = await apiFetch(
+        `/tasks/cancel/${selectedTask.id}/`,
         {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
             "Content-Type": "application/json"
           },
           body: JSON.stringify({

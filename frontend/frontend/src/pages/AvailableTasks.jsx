@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { apiFetch } from "../services/api";
 import "./Dashboard.css";
 import "./AvailableTasks.css";
 
@@ -15,14 +16,7 @@ function AvailableTasks() {
   useEffect(() => {
     async function fetchTasks() {
       try {
-        const response = await fetch(
-          "http://127.0.0.1:8000/api/tasks/available/",
-          {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("accessToken")}`
-            }
-          }
-        );
+        const response = await apiFetch("/tasks/available/");
 
         const data = await response.json();
 

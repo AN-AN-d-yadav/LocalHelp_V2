@@ -1,8 +1,60 @@
 
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { apiFetch } from "../services/api";
 import "./Dashboard.css";
 
 function RequesterDashboard() {
+  const navigate = useNavigate();
+
+  const [tasks, setTasks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const user = JSON.parse(localStorage.getItem("user") || "null");
+
+  useEffect(() => {
+    async function fetchTasks() {
+      try {
+        const response = await apiFetch("/tasks/my-tasks/");
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Unable to fetch tasks.");
+        }
+
+        setTasks(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchTasks();
+  }, []);
+
+  const totalTasks = tasks.length;
+
+  const activeTasks = tasks.filter((task) =>
+    ["OPEN", "ACCEPTED", "COMPLETION_PENDING"].includes(task.task_status)
+  ).length;
+
+  const completedTasks = tasks.filter(
+    (task) => task.task_status === "COMPLETED"
+  ).length;
+
+  const recentTasks = tasks.slice(0, 3);
+
+  function handleLogout() {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    localStorage.removeItem("user");
+
+    navigate("/login");
+  }
+
   return (
     <div className="dashboard-page">
 
@@ -13,10 +65,16 @@ function RequesterDashboard() {
           </Link>
 
           <div className="d-flex align-items-center gap-3">
-            <span className="dashboard-user">Hello, Anand!</span>
-            <Link to="/login" className="btn btn-outline-custom">
+            <span className="dashboard-user">
+              Hello, {user?.username || "User"}!
+            </span>
+
+            <button
+              onClick={handleLogout}
+              className="btn btn-outline-custom"
+            >
               Logout
-            </Link>
+            </button>
           </div>
         </div>
       </nav>
@@ -40,7 +98,7 @@ function RequesterDashboard() {
           <div className="col-md-4">
             <div className="dashboard-stat">
               <span>📋</span>
-              <h3>0</h3>
+              <h3>{loading ? "..." : totalTasks}</h3>
               <p>Total Tasks</p>
             </div>
           </div>
@@ -48,7 +106,7 @@ function RequesterDashboard() {
           <div className="col-md-4">
             <div className="dashboard-stat">
               <span>⏳</span>
-              <h3>0</h3>
+              <h3>{loading ? "..." : activeTasks}</h3>
               <p>Active Tasks</p>
             </div>
           </div>
@@ -56,7 +114,7 @@ function RequesterDashboard() {
           <div className="col-md-4">
             <div className="dashboard-stat">
               <span>✓</span>
-              <h3>0</h3>
+              <h3>{loading ? "..." : completedTasks}</h3>
               <p>Completed Tasks</p>
             </div>
           </div>
@@ -69,20 +127,53 @@ function RequesterDashboard() {
             <Link to="/my-tasks">View All →</Link>
           </div>
 
-          <div className="empty-state text-center">
-            <div className="empty-icon">📝</div>
-            <h5>No tasks yet</h5>
-            <p>
-              You haven't posted any tasks. Start by telling
-              your neighbourhood what you need help with.
-            </p>
-            <Link to="/tasks/create" className="btn btn-primary-custom">
-              Post Your First Task
-            </Link>
-          </div>
+          {loading && (
+            <p className="text-center">Loading your tasks...</p>
+          )}
+
+          {error && (
+            <div className="alert alert-danger">{error}</div>
+          )}
+
+          {!loading && !error && tasks.length === 0 && (
+            <div className="empty-state text-center">
+              <div className="empty-icon">📝</div>
+              <h5>No tasks yet</h5>
+              <p>
+                You haven't posted any tasks. Start by telling
+                your neighbourhood what you need help with.
+              </p>
+              <Link to="/tasks/create" className="btn btn-primary-custom">
+                Post Your First Task
+              </Link>
+            </div>
+          )}
+
+          {!loading && !error && tasks.length > 0 && (
+            <div className="row g-4">
+              {recentTasks.map((task) => (
+                <div className="col-md-6 col-lg-4" key={task.id}>
+                  <div className="card h-100 p-3">
+                    <div className="card-body">
+                      <h5 className="card-title">{task.title}</h5>
+
+                      <p className="card-text">{task.description}</p>
+
+                      <p className="mb-2">
+                        <strong>Budget:</strong> ₹{task.price}
+                      </p>
+
+                      <p className="mb-0">
+                        <strong>Status:</strong> {task.task_status}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Quick Navigation */}
         <div className="dashboard-section mt-4">
           <h4 className="mb-4">Quick Access</h4>
 

@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { apiFetch } from "../services/api";
 import "./Dashboard.css";
 import "./HelperMyTasks.css";
 
@@ -12,16 +13,7 @@ function HelperMyTasks() {
   useEffect(() => {
     const fetchTasks = async () => {
       try {
-        const token = localStorage.getItem("accessToken");
-
-        const response = await fetch(
-          "http://127.0.0.1:8000/api/tasks/my-accepted-tasks/",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const response = await apiFetch("/tasks/my-accepted-tasks/");
 
         const data = await response.json();
 

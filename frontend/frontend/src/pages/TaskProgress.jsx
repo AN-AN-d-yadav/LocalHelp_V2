@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { apiFetch } from "../services/api";
 import "./Dashboard.css";
 import "./TaskProgress.css";
 
@@ -15,14 +16,7 @@ function TaskProgress() {
   useEffect(() => {
     async function fetchTask() {
       try {
-        const response = await fetch(
-          "http://127.0.0.1:8000/api/tasks/my-accepted-tasks/",
-          {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("accessToken")}`
-            }
-          }
-        );
+        const response = await apiFetch("/tasks/my-accepted-tasks/");
 
         const data = await response.json();
 
@@ -54,13 +48,10 @@ function TaskProgress() {
     setError("");
 
     try {
-      const response = await fetch(
-        `http://127.0.0.1:8000/api/tasks/request-completion/${id}/`,
+      const response = await apiFetch(
+        `/tasks/request-completion/${id}/`,
         {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("accessToken")}`
-          }
+          method: "POST"
         }
       );
 

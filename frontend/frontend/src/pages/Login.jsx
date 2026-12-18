@@ -45,6 +45,10 @@ function Login() {
         throw new Error("Invalid username or password.");
       }
 
+      // Save tokens before fetching profile
+      localStorage.setItem("accessToken", tokenData.access);
+      localStorage.setItem("refreshToken", tokenData.refresh);
+
       // Get user profile
       const profileResponse = await fetch(
         "http://127.0.0.1:8000/api/accounts/profile/",
@@ -61,21 +65,25 @@ function Login() {
         throw new Error("Unable to fetch user profile.");
       }
 
-      // Save authentication data
-      localStorage.setItem("accessToken", tokenData.access);
-      localStorage.setItem("refreshToken", tokenData.refresh);
+      if (userData.role !== "REQUESTER" && userData.role !== "HELPER") {
+        throw new Error("Invalid user role.");
+      }
+
+      // Save user information
       localStorage.setItem("user", JSON.stringify(userData));
 
       // Redirect according to role
       if (userData.role === "REQUESTER") {
-        navigate("/requester/dashboard");
-      } else if (userData.role === "HELPER") {
-        navigate("/helper/dashboard");
+        navigate("/requester/dashboard", { replace: true });
       } else {
-        throw new Error("Invalid user role.");
+        navigate("/helper/dashboard", { replace: true });
       }
 
     } catch (err) {
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
+      localStorage.removeItem("user");
+
       setError(err.message || "Something went wrong.");
     } finally {
       setLoading(false);
