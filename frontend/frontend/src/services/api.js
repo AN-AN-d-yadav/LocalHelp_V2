@@ -1,6 +1,10 @@
 
 const API_BASE_URL = "http://127.0.0.1:8000/api";
 
+// Stores the ongoing refresh request so multiple API calls
+// can share one token refresh instead of creating duplicates.
+let refreshPromise = null;
+
 async function refreshAccessToken() {
   const refreshToken = localStorage.getItem("refreshToken");
 
@@ -40,7 +44,7 @@ export async function apiFetch(endpoint, options = {}) {
       ...options,
       headers: {
         ...options.headers,
-        Authorization: `Bearer ${token}`
+        ...(token && { Authorization: `Bearer ${token}` })
       }
     });
   };
@@ -49,8 +53,16 @@ export async function apiFetch(endpoint, options = {}) {
 
   if (response.status === 401) {
     try {
-      accessToken = await refreshAccessToken();
+      // Reuse an ongoing refresh request if another API call
+      // has already started refreshing the access token.
+      if (!refreshPromise) {
+        refreshPromise = refreshAccessToken();
+      }
+
+      accessToken = await refreshPromise;
+
       response = await makeRequest(accessToken);
+
     } catch (error) {
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
@@ -59,6 +71,9 @@ export async function apiFetch(endpoint, options = {}) {
       window.location.href = "/login";
 
       throw error;
+
+    } finally {
+      refreshPromise = null;
     }
   }
 
