@@ -37,5 +37,10 @@ class User(AbstractUser):
 
     is_available = models.BooleanField(default=False)
 
+    location_updated_at = models.DateTimeField(
+    null=True,
+    blank=True,
+    auto_now=True
+)
 
 

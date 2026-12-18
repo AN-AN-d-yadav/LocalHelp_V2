@@ -63,3 +63,11 @@ class HelperLocationSerializer(serializers.ModelSerializer):
             "current_latitude",
             "current_longitude",
         ]
+
+class HelperAvailabilitySerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = User
+        fields = [
+            "is_available",
+        ]

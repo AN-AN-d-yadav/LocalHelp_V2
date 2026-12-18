@@ -13,5 +13,10 @@ urlpatterns = [
     'helper/location/',
     views.updateHelperLocation,
     name='update_helper_location'),
+    path(
+    'helper/availability/',
+    views.updateHelperAvailability,
+    name='update_helper_availability'),
+
     
 ]
