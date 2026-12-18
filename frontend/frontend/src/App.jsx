@@ -1,5 +1,6 @@
 
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter, Routes, Route, Navigate,useLocation } from "react-router-dom";
 
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
@@ -21,23 +22,29 @@ import VerifyOTP from "./pages/VerifyOTP";
 import Payment from "./pages/Payment";
 import Unauthorized from "./pages/Unauthorized";
 
-// Protected Routes
+
+
+// Checks authentication whenever the route changes
 function ProtectedRoute({ children, allowedRoles }) {
+  const location = useLocation();
+
   const accessToken = localStorage.getItem("accessToken");
   const user = JSON.parse(localStorage.getItem("user") || "null");
 
+  // No valid session: redirect to Login
   if (!accessToken || !user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
+  // User does not have permission for this route
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     return <Unauthorized />;
   }
-
+  console.log("ProtectedRoute checked:", window.location.pathname);
   return children;
 }
 
-// Authentication Routes
+// Prevents logged-in users from visiting Login and Register pages
 function AuthRoute({ children }) {
   const accessToken = localStorage.getItem("accessToken");
   const user = JSON.parse(localStorage.getItem("user") || "null");
@@ -59,6 +66,29 @@ function AuthRoute({ children }) {
 }
 
 function App() {
+
+  // Handles pages restored from the browser's back-forward cache
+useEffect(() => {
+  function handlePageShow(event) {
+    // Detect when browser restores a page from its back-forward cache
+    if (event.persisted) {
+      const accessToken = localStorage.getItem("accessToken");
+
+      // If the user has logged out, reload the page
+      if (!accessToken) {
+        window.location.reload();
+      }
+    }
+  }
+
+  window.addEventListener("pageshow", handlePageShow);
+
+  // Clean up the event listener when App unmounts
+  return () => {
+    window.removeEventListener("pageshow", handlePageShow);
+  };
+}, []);
+
   return (
     <BrowserRouter>
       <Routes>
@@ -222,7 +252,7 @@ function App() {
           }
         />
 
-        {/* Unknown Routes */}
+        {/* Redirect unknown URLs to the Landing page */}
         <Route path="*" element={<Navigate to="/" replace />} />
 
       </Routes>

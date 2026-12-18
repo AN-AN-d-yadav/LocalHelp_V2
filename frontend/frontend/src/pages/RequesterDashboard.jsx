@@ -17,7 +17,6 @@ function RequesterDashboard() {
     async function fetchTasks() {
       try {
         const response = await apiFetch("/tasks/my-tasks/");
-
         const data = await response.json();
 
         if (!response.ok) {
@@ -47,12 +46,14 @@ function RequesterDashboard() {
 
   const recentTasks = tasks.slice(0, 3);
 
+  // Clear authentication data and replace the current history entry with Login.
+  // This prevents the Dashboard from reopening through the browser's Back button.
   function handleLogout() {
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
     localStorage.removeItem("user");
 
-    navigate("/login");
+    navigate("/login", { replace: true });
   }
 
   return (
@@ -69,10 +70,7 @@ function RequesterDashboard() {
               Hello, {user?.username || "User"}!
             </span>
 
-            <button
-              onClick={handleLogout}
-              className="btn btn-outline-custom"
-            >
+            <button onClick={handleLogout} className="btn btn-outline-custom">
               Logout
             </button>
           </div>
@@ -156,13 +154,10 @@ function RequesterDashboard() {
                   <div className="card h-100 p-3">
                     <div className="card-body">
                       <h5 className="card-title">{task.title}</h5>
-
                       <p className="card-text">{task.description}</p>
-
                       <p className="mb-2">
                         <strong>Budget:</strong> ₹{task.price}
                       </p>
-
                       <p className="mb-0">
                         <strong>Status:</strong> {task.task_status}
                       </p>
