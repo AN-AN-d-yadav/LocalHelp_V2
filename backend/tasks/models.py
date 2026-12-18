@@ -1,9 +1,8 @@
+
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.core.validators import MinValueValidator
-
-# Create your models here.
 
 
 class TaskStatus(models.TextChoices):
@@ -56,6 +55,25 @@ class Task(models.Model):
         max_digits=10,
         decimal_places=2,
         validators=[MinValueValidator(0)]
+    )
+
+    latitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True
+    )
+
+    longitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True
+    )
+
+    location_address = models.CharField(
+        max_length=255,
+        blank=True
     )
 
     task_status = models.CharField(

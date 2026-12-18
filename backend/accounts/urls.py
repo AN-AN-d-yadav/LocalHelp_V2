@@ -9,4 +9,9 @@ urlpatterns = [
     path('profile/', views.userProfile, name='profile'),
     path('profile/update/', views.updateProfile, name='update_profile'),
     path('change-password/', views.changePassword, name='change_password'),
+    path(
+    'helper/location/',
+    views.updateHelperLocation,
+    name='update_helper_location'),
+    
 ]

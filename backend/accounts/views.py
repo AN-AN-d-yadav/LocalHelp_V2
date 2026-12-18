@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from accounts.models import User
-from accounts.serializers import UserSerializer, ProfileUpdateSerializer , PasswordChangeSerializer
+from accounts.serializers import UserSerializer, ProfileUpdateSerializer , PasswordChangeSerializer , HelperLocationSerializer
 
 
 @api_view(['POST'])
@@ -96,6 +96,37 @@ def changePassword(request):
 
         return Response(
             {"message": "Password changed successfully."},
+            status=status.HTTP_200_OK
+        )
+
+    return Response(
+        serializer.errors,
+        status=status.HTTP_400_BAD_REQUEST
+    )
+
+
+@api_view(['PATCH'])
+@permission_classes([IsAuthenticated])
+def updateHelperLocation(request):
+
+    if request.user.role != "HELPER":
+        return Response(
+            {"error": "Only helpers can update location"},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
+    serializer = HelperLocationSerializer(
+        request.user,
+        data=request.data,
+        partial=True
+    )
+
+    if serializer.is_valid():
+
+        serializer.save()
+
+        return Response(
+            {"message": "Location updated successfully"},
             status=status.HTTP_200_OK
         )
 

@@ -1,3 +1,4 @@
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
@@ -13,8 +14,28 @@ class User(AbstractUser):
         choices=Role.choices,
         default=Role.REQUESTER
     )
+
     profile_picture = models.ImageField(
-    upload_to="profile_pictures/",
-    null=True,
-    blank=True
-)
+        upload_to="profile_pictures/",
+        null=True,
+        blank=True
+    )
+
+    current_latitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True
+    )
+
+    current_longitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True
+    )
+
+    is_available = models.BooleanField(default=False)
+
+
+

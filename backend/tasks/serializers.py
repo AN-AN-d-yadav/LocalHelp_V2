@@ -12,6 +12,9 @@ class TaskCreateSerializer(serializers.ModelSerializer):
             "description",
             "category",
             "price",
+            "latitude",
+            "longitude",
+            "location_address",
         ]
 
 

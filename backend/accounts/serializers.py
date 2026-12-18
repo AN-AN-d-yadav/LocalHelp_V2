@@ -53,3 +53,13 @@ class PasswordChangeSerializer(serializers.Serializer):
             )
 
         return value
+
+
+class HelperLocationSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = User
+        fields = [
+            "current_latitude",
+            "current_longitude",
+        ]
