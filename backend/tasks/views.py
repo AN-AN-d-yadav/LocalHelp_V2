@@ -3,14 +3,33 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
-from tasks.serializers import TaskCreateSerializer, TaskDetailSerializer, TaskListSerializer , TaskOfferSerializer , TaskDispatchSerializer
+
+from tasks.serializers import (
+    TaskCreateSerializer,
+    TaskDetailSerializer,
+    TaskListSerializer,
+    TaskOfferSerializer,
+    TaskDispatchSerializer
+)
+
 from datetime import timedelta
 from django.utils import timezone
 from django.contrib.auth.hashers import make_password, check_password
-from tasks.models import TaskCompletionOTP, Task, TaskStatus, TaskDispatch , TaskOffer
+from tasks.models import (
+    TaskCompletionOTP,
+    Task,
+    TaskStatus,
+    TaskDispatch,
+    TaskOffer
+)
+
+from messaging.models import Conversation
+
 from django.db import transaction
+from notifications.services import send_notification
 
 import math
+
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
@@ -155,11 +174,24 @@ def acceptTask(request, task_id):
             helper_assigned=True
         )
 
+        Conversation.objects.get_or_create(
+            task=task,
+            defaults={
+                "requester": task.created_by,
+                "helper": request.user
+            }
+        )
+
+    send_notification(
+        task.created_by,
+        "Task accepted",
+        f"{request.user.username} has accepted your task: {task.title}"
+    )
+
     return Response(
         TaskDetailSerializer(task).data,
         status=status.HTTP_200_OK
     )
-
 
 
 @api_view(['GET'])
@@ -226,10 +258,34 @@ def cancelTask(request, task_id):
             status=status.HTTP_400_BAD_REQUEST
         )
 
+    # Get helpers who still have an active offer for this task.
+    helpers = TaskOffer.objects.filter(
+        task=task,
+        status__in=[
+            TaskOffer.OfferStatus.PENDING,
+            TaskOffer.OfferStatus.ACCEPTED
+        ]
+    ).select_related('helper')
+
     task.task_status = TaskStatus.CANCELLED
     task.cancel_reason = request.data.get('cancel_reason', '')
     task.cancelled_at = timezone.now()
     task.save()
+
+    # Stop further dispatch for this task.
+    TaskDispatch.objects.filter(task=task).update(is_active=False)
+
+    TaskOffer.objects.filter(
+        task=task,
+        status=TaskOffer.OfferStatus.PENDING
+    ).update(status=TaskOffer.OfferStatus.EXPIRED)
+
+    for offer in helpers:
+        send_notification(
+            offer.helper,
+            "Task cancelled",
+            f"The requester has cancelled the task: {task.title}"
+        )
 
     return Response(
         TaskDetailSerializer(task).data,
@@ -273,6 +329,12 @@ def requestCompletion(request, task_id):
         task=task,
         otp_hash=make_password(otp),
         expires_at=timezone.now() + timedelta(minutes=10)
+    )
+
+    send_notification(
+        task.created_by,
+        "Completion requested",
+        f"{request.user.username} has requested completion for your task: {task.title}. Please verify the OTP."
     )
 
     return Response(
@@ -347,6 +409,12 @@ def verifyCompletionOTP(request, task_id):
     task.completed_at = timezone.now()
     task.save()
 
+    send_notification(
+        task.accepted_by,
+        "Task completed",
+        f"The requester has verified completion of your task: {task.title}"
+    )
+
     return Response(
         TaskDetailSerializer(task).data,
         status=status.HTTP_200_OK
@@ -354,7 +422,8 @@ def verifyCompletionOTP(request, task_id):
 
 
 def calculate_distance(lat1, lon1, lat2, lon2):
-    earth_radius = 6371  # Earth's radius in kilometers
+
+    earth_radius = 6371
 
     lat1 = math.radians(float(lat1))
     lon1 = math.radians(float(lon1))
@@ -373,7 +442,6 @@ def calculate_distance(lat1, lon1, lat2, lon2):
     c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
     return earth_radius * c
-
 
 
 @api_view(['POST'])
@@ -437,6 +505,19 @@ def increaseTaskFare(request, task_id):
     dispatch.current_fare = new_fare
     dispatch.save(update_fields=['current_fare'])
 
+    # Inform helpers who currently have a pending offer.
+    helpers = TaskOffer.objects.filter(
+        task=task,
+        status=TaskOffer.OfferStatus.PENDING
+    ).select_related('helper')
+
+    for offer in helpers:
+        send_notification(
+            offer.helper,
+            "Task fare increased",
+            f"The fare for '{task.title}' has increased to ₹{new_fare:.2f}."
+        )
+
     return Response(
         {
             "message": "Fare increased successfully",
@@ -446,7 +527,6 @@ def increaseTaskFare(request, task_id):
         },
         status=status.HTTP_200_OK
     )
-
 
 
 @api_view(['GET'])
@@ -470,6 +550,7 @@ def myTaskOffers(request):
         serializer.data,
         status=status.HTTP_200_OK
     )
+
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
@@ -496,10 +577,17 @@ def rejectTaskOffer(request, task_id):
     offer.status = TaskOffer.OfferStatus.REJECTED
     offer.save(update_fields=['status'])
 
+    send_notification(
+        offer.task.created_by,
+        "Task offer rejected",
+        f"{request.user.username} rejected the offer for your task: {offer.task.title}"
+    )
+
     return Response(
         {"message": "Task offer rejected successfully"},
         status=status.HTTP_200_OK
     )
+
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])

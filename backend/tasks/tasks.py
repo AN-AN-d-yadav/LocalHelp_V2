@@ -5,7 +5,8 @@ from celery import shared_task
 from django.utils import timezone
 from django.contrib.auth import get_user_model
 
-from tasks.models import TaskDispatch, Task, TaskStatus, TaskOffer
+from tasks.models import TaskDispatch, TaskOffer
+from notifications.services import send_notification
 
 
 User = get_user_model()
@@ -17,19 +18,33 @@ def update_dispatch_radius():
     dispatches = TaskDispatch.objects.filter(
         is_active=True,
         helper_assigned=False
-    ).select_related('task')
+    ).select_related('task', 'task__created_by')
 
     for dispatch in dispatches:
 
-        
         elapsed_time = (
             timezone.now() - dispatch.started_at
         ).total_seconds()
 
+        # Expire dispatch after 90 seconds.
         if elapsed_time >= 90:
+
             dispatch.is_active = False
             dispatch.save(update_fields=['is_active'])
-            TaskOffer.objects.filter(task=dispatch.task,status=TaskOffer.OfferStatus.PENDING).update(status=TaskOffer.OfferStatus.EXPIRED)
+
+            TaskOffer.objects.filter(
+                task=dispatch.task,
+                status=TaskOffer.OfferStatus.PENDING
+            ).update(
+                status=TaskOffer.OfferStatus.EXPIRED
+            )
+
+            send_notification(
+                dispatch.task.created_by,
+                "Task dispatch expired",
+                f"No helper accepted your task: {dispatch.task.title}. You can create another request."
+            )
+
             continue
 
         elif elapsed_time >= 60:
@@ -41,10 +56,10 @@ def update_dispatch_radius():
         dispatch.save(update_fields=['current_radius'])
 
         if (
-                    dispatch.task.latitude is None
-                    or dispatch.task.longitude is None
-                ):
-                    continue
+            dispatch.task.latitude is None
+            or dispatch.task.longitude is None
+        ):
+            continue
 
         helpers = User.objects.filter(
             role="HELPER",
@@ -64,13 +79,22 @@ def update_dispatch_radius():
 
             if distance <= dispatch.current_radius:
 
-                TaskOffer.objects.get_or_create(
+                offer, created = TaskOffer.objects.get_or_create(
                     task=dispatch.task,
                     helper=helper,
                     defaults={
                         'status': TaskOffer.OfferStatus.PENDING
                     }
                 )
+
+                # Send notification only when a new offer is created.
+                if created:
+
+                    send_notification(
+                        helper,
+                        "New task nearby",
+                        f"A new task '{dispatch.task.title}' is available nearby. Current fare: ₹{dispatch.current_fare}."
+                    )
 
 
 def calculate_distance(lat1, lon1, lat2, lon2):

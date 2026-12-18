@@ -10,6 +10,7 @@ DEBUG = True
 ALLOWED_HOSTS = []
 
 INSTALLED_APPS = [
+    "daphne",
     # Django Apps
     "django.contrib.admin",
     "django.contrib.auth",
