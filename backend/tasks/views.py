@@ -3,17 +3,14 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
-from tasks.serializers import TaskCreateSerializer , TaskDetailSerializer , TaskListSerializer
-import random
+from tasks.serializers import TaskCreateSerializer, TaskDetailSerializer, TaskListSerializer
 from datetime import timedelta
 from django.utils import timezone
-from django.contrib.auth.hashers import make_password
-from django.contrib.auth.hashers import check_password
-from tasks.models import TaskCompletionOTP
+from django.contrib.auth.hashers import make_password, check_password
+from tasks.models import TaskCompletionOTP, Task, TaskStatus, TaskDispatch
+from django.db import transaction
 
-from tasks.models import Task
-from tasks.models import TaskStatus
-from tasks.serializers import TaskListSerializer
+import math
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
@@ -28,7 +25,20 @@ def createTask(request):
     serializer = TaskCreateSerializer(data=request.data)
 
     if serializer.is_valid():
-        serializer.save(created_by=request.user)
+
+        with transaction.atomic():
+
+            task = serializer.save(created_by=request.user)
+
+            TaskDispatch.objects.create(
+                task=task,
+                expires_at=timezone.now() + timedelta(seconds=90),
+                current_radius=1,
+                original_fare=task.price,
+                current_fare=task.price,
+                is_active=True,
+                helper_assigned=False
+            )
 
         return Response(
             serializer.data,
@@ -41,7 +51,6 @@ def createTask(request):
     )
 
 
-
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def availableTasks(request):
@@ -52,18 +61,38 @@ def availableTasks(request):
             status=status.HTTP_403_FORBIDDEN
         )
 
-    tasks = Task.objects.filter(task_status=TaskStatus.OPEN)
+    helper = request.user
 
-    serializer = TaskListSerializer(tasks, many=True)
+    if helper.current_latitude is None or helper.current_longitude is None:
+        return Response(
+            {"error": "Please update your location first"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    tasks = Task.objects.filter(
+        task_status=TaskStatus.OPEN,
+        latitude__isnull=False,
+        longitude__isnull=False,
+        dispatch__is_active=True
+    )
+
+    nearby_tasks = []
+
+    for task in tasks:
+        distance = calculate_distance(
+            helper.current_latitude,
+            helper.current_longitude,
+            task.latitude,
+            task.longitude
+        )
+
+        if distance <= task.dispatch.current_radius:
+            nearby_tasks.append(task)
+
+    serializer = TaskListSerializer(nearby_tasks, many=True)
 
     return Response(serializer.data, status=status.HTTP_200_OK)
 
-
-# accept task api .
-# only helper can accept 
-# get the data of the person that made the request . 
-# check if already not applied 
-# if not applied create a new application for the task . 
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
@@ -175,7 +204,6 @@ def cancelTask(request, task_id):
     )
 
 
-
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def requestCompletion(request, task_id):
@@ -206,20 +234,18 @@ def requestCompletion(request, task_id):
     task.task_status = TaskStatus.COMPLETION_PENDING
     task.save()
 
-    # otp = str(random.randint(1000, 9999))
     otp = "1234"
+
     TaskCompletionOTP.objects.create(
-    task=task,
-    otp_hash=make_password(otp),
-    expires_at=timezone.now() + timedelta(minutes=10))
+        task=task,
+        otp_hash=make_password(otp),
+        expires_at=timezone.now() + timedelta(minutes=10)
+    )
 
     return Response(
         TaskDetailSerializer(task).data,
         status=status.HTTP_200_OK
     )
-
-
-
 
 
 @api_view(['POST'])
@@ -292,3 +318,27 @@ def verifyCompletionOTP(request, task_id):
         TaskDetailSerializer(task).data,
         status=status.HTTP_200_OK
     )
+
+
+def calculate_distance(lat1, lon1, lat2, lon2):
+    earth_radius = 6371  # Earth's radius in kilometers
+
+    lat1 = math.radians(float(lat1))
+    lon1 = math.radians(float(lon1))
+    lat2 = math.radians(float(lat2))
+    lon2 = math.radians(float(lon2))
+
+    lat_diff = lat2 - lat1
+    lon_diff = lon2 - lon1
+
+    a = (
+        math.sin(lat_diff / 2) ** 2
+        + math.cos(lat1) * math.cos(lat2)
+        * math.sin(lon_diff / 2) ** 2
+    )
+
+    c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+    return earth_radius * c
+
+

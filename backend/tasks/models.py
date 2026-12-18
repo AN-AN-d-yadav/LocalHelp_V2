@@ -125,3 +125,30 @@ class TaskCompletionOTP(models.Model):
 
     def __str__(self):
         return f"Completion OTP for Task #{self.task_id}"
+
+
+class TaskDispatch(models.Model):
+
+    task = models.OneToOneField(
+        Task,
+        on_delete=models.CASCADE,
+        related_name="dispatch"
+    )
+
+    started_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+
+    current_radius = models.PositiveSmallIntegerField(default=1)
+
+    original_fare = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    current_fare = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    is_active = models.BooleanField(default=True)
+    helper_assigned = models.BooleanField(default=False)
