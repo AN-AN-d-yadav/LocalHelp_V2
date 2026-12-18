@@ -16,3 +16,40 @@ class UserSerializer(serializers.ModelSerializer):
             "password",
             "role",
         ]
+
+
+class ProfileUpdateSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = User
+        fields = [
+            "username",
+            "email",
+            "profile_picture",
+        ]
+
+
+class PasswordChangeSerializer(serializers.Serializer):
+
+    current_password = serializers.CharField(write_only=True)
+    new_password = serializers.CharField(write_only=True)
+
+    def validate_current_password(self, value):
+
+        user = self.context['request'].user
+
+        if not user.check_password(value):
+            raise serializers.ValidationError(
+                "Current password is incorrect."
+            )
+
+        return value
+
+    def validate_new_password(self, value):
+
+        if len(value) < 8:
+            raise serializers.ValidationError(
+                "Password must contain at least 8 characters."
+            )
+
+        return value

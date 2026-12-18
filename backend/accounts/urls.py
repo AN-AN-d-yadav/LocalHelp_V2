@@ -7,4 +7,6 @@ urlpatterns = [
     path('login/', TokenObtainPairView.as_view(), name='login'),
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('profile/', views.userProfile, name='profile'),
+    path('profile/update/', views.updateProfile, name='update_profile'),
+    path('change-password/', views.changePassword, name='change_password'),
 ]

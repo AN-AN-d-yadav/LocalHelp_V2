@@ -13,3 +13,8 @@ class User(AbstractUser):
         choices=Role.choices,
         default=Role.REQUESTER
     )
+    profile_picture = models.ImageField(
+    upload_to="profile_pictures/",
+    null=True,
+    blank=True
+)
